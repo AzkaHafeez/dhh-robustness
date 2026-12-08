@@ -1,0 +1,2 @@
+fold,val_accuracy,accuracy,macro_f1,critical_recall,false_alarm_rate
+1,0.7865853658536586,0.7925,0.7795313479090568,0.875,0.005813953488372093
