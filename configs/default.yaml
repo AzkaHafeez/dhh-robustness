@@ -1,0 +1,21 @@
+sample_rate: 16000
+clip_len: 80000          # 5.0 s
+data_dir: data           # override with env var DHH_DATA_DIR (e.g. on Kaggle)
+
+logmel: {n_fft: 1024, hop: 320, n_mels: 64}
+mfcc: {n_mfcc: 20, n_fft: 1024, hop: 320}
+
+critical_classes: [crying_baby, door_wood_knock, siren, car_horn, glass_breaking, clock_alarm, dog]
+tau: 0.5                 # alert threshold (D2)
+
+grid:                    # 16 test conditions per clip
+  noise: ["20", "10", "5", "0", "-5"]          # SNR dB
+  reverb: [short, medium, long]
+  clip: ["0.5", "0.3", "0.15", "0.08"]         # fraction of peak
+  overlap: ["5", "0", "-5"]                    # target-to-interferer dB
+
+rt60_bins: {min: 0.1, short_max: 0.3, medium_max: 0.7}   # seconds (D5)
+silence_threshold_db: -40
+val_fraction: 0.1        # grouped by src_file (D1)
+babble: {n_files: 300, seconds: 10, talkers: [3, 5]}
+seed: 2026

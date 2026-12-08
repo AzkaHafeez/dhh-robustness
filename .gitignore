@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# datasets never go to git (only the notes file)
+/data/*
+!/data/README.md
+
+# course documents contain student IDs
+/context/
+
+# large / regenerable artifacts (shared via Kaggle datasets)
+/results/checkpoints/*
+/results/features/*
+/results/preds/*
+/results/val/*
+/results/figures/samples/
+/real_world/clips/*
+*.pt
+*.npy
+*.npz
+*.joblib
+!.gitkeep

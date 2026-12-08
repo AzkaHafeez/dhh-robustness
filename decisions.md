@@ -1,0 +1,26 @@
+# Decisions (Day 1 kickoff)
+
+Roadmap defaults adopted unless noted.
+
+| # | Topic | Decision |
+|---|---|---|
+| D1 | Validation split | 10% of each training set, stratified and grouped by `src_file`; used for early stopping, SVM/LR tuning and temperature fitting |
+| D2 | Alert threshold | Alert if top-1 is critical and p >= 0.5. False-alarm rate = share of non-critical clips that fire. Also sweep 0.3-0.9 |
+| D3 | M3 | YAMNet embeddings + logistic regression; cache frozen PANNs embeddings as the M4 fallback |
+| D4 | Critical classes | crying_baby, door_wood_knock, siren, car_horn, glass_breaking, clock_alarm, dog |
+| D5 | Reverberation | Train: simulated SLR28. Test: measured SLR28. RT60 by Schroeder integration (T20); short < 0.3 s, medium 0.3-0.7 s, long > 0.7 s. Responses with RT60 < 0.1 s (anechoic) are excluded |
+| D6 | Overlap scoring | Interferer from the same test fold, different class. Top-1 accuracy (primary), top-3 recall (secondary) |
+| D7 | Statistics | McNemar on pooled per-clip predictions with Holm correction (main); Wilcoxon over folds with the n=5 caveat |
+| D8 | Sample rate | 16 kHz mono everywhere; PANNs Cnn14_16k |
+| D9 | Real-world clips | ESC-50 classes only; owner Azka, recorded together |
+| D10 | Deadline / report format | **OPEN** - confirm with instructor |
+
+## Implementation choices
+- Signal RMS for SNR and overlap is measured on non-silent frames (within -40 dB of the loudest frame).
+- If a mixture exceeds |1.0|, the whole mixture is scaled down (SNR unchanged).
+- RIRs are trimmed to the direct-path peak, so reverb adds no time shift.
+- Each clip keeps one noise segment across all SNR levels and one interferer across all overlap levels.
+- DEMAND: 9 environments (DKITCHEN, DLIVING, DWASHING, OHALLWAY, OMEETING, OOFFICE, PSTATION, SPSQUARE, STRAFFIC), channel 1.
+- RT60 estimation truncates each measured response at its noise floor; responses with under 30 dB of decay range are excluded.
+- ESC-50 quirk: 4 Freesound sources appear in two official folds under different labels (hen/rooster, clock_tick/clock_alarm). Official folds are kept.
+- Training noise: MUSAN noise + music + babble (3-5 MUSAN speech files summed).
