@@ -13,3 +13,12 @@ def test_cnn_predictor_contract():
 def test_wrong_shape_rejected():
     with pytest.raises(AssertionError):
         Predictor().predict_proba(np.zeros((1, 22050), np.float32))
+
+
+def test_panns_architecture_and_head():
+    import torch
+    from src.models.panns_ft import Cnn14_16k, replace_head
+    m = Cnn14_16k().eval()
+    out = m(torch.zeros(2, 80000))
+    assert out["clipwise_output"].shape == (2, 527) and out["embedding"].shape == (2, 2048)
+    assert replace_head(m, 50)(torch.zeros(1, 80000))["clipwise_output"].shape == (1, 50)

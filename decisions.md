@@ -24,3 +24,8 @@ Roadmap defaults adopted unless noted.
 - RT60 estimation truncates each measured response at its noise floor; responses with under 30 dB of decay range are excluded.
 - ESC-50 quirk: 4 Freesound sources appear in two official folds under different labels (hen/rooster, clock_tick/clock_alarm). Official folds are kept.
 - Training noise: MUSAN noise + music + babble (3-5 MUSAN speech files summed).
+
+## Pretrained models (Day-1 check, 9 Dec 2026)
+- PANNs `Cnn14_16k_mAP=0.438.pth` from https://zenodo.org/record/3987831 (358,668,570 bytes). Loads with zero missing/unexpected keys; sensible AudioSet top-5 for siren, dog, alarm clock, car horn, crying baby (`python -m src.models.check_panns`).
+- Model code copied from audioset_tagging_cnn (MIT) into `src/models/panns_ft.py`; AudioSet labels in `configs/audioset_class_labels.csv`. The checkpoint stays out of git (`*.pth` ignored).
+- YAMNet runs in a Kaggle notebook only (TensorFlow): `notebooks/model_checks.ipynb`.

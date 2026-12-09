@@ -19,6 +19,7 @@ __pycache__/
 /results/figures/samples/
 /real_world/clips/*
 *.pt
+*.pth
 *.npy
 *.npz
 *.joblib
