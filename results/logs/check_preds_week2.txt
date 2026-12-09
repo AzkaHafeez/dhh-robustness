@@ -1,0 +1,6 @@
+models=['m1', 'm2', 'm3', 'm4'] cond=clean folds=['1-5'] kinds=clean,noise
+prediction files: 120/120
+  m1: commit(s) 319b292
+  m2: commit(s) 319b292
+  m3: commit(s) d63b4b6
+  m4: commit(s) 319b292
