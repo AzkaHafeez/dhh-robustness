@@ -1,26 +1,21 @@
-"""Train M2 on clean audio (T5).
+"""Train M2 (T5): log-mel CNN through the shared training loop.
 
     python -m src.train.train_cnn --overfit32          # debug check
-    python -m src.train.train_cnn --folds 1            # one fold
-    python -m src.train.train_cnn --folds 1 2 3 4 5
+    python -m src.train.train_cnn --folds 1-5
+    python -m src.train.train_cnn --folds 1-5 --cond aug
 """
 import argparse
-import copy
-import time
 
 import numpy as np
-import pandas as pd
 import torch
 from torch import nn
 
-from ..data.esc50 import critical_ids, load_esc50, split_indices
-from ..eval.io import save_preds
-from ..eval.metrics import summarise
+from ..data.esc50 import critical_ids, load_esc50
 from ..features.logmel import LogMel
-from ..models.cnn import CNN
-from ..utils import ROOT, load_config
-
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+from ..models.cnn import CNN, WaveCNN
+from ..utils import load_config, parse_folds
+from .common import done, run_fold
+from .loop import DEVICE
 
 
 @torch.no_grad()
@@ -62,66 +57,48 @@ def overfit32(model, X, y):
     print("FAIL: could not overfit 32 clips")
 
 
+def logmels(wavs, cfg):
+    logmel = LogMel(cfg)
+    with torch.no_grad():
+        return torch.cat([logmel(torch.from_numpy(np.array(wavs[i:i + 100]))) for i in range(0, len(wavs), 100)])
+
+
 def main():
+    cfg = load_config()
+    hp = dict(cfg["cnn"])
     ap = argparse.ArgumentParser()
-    ap.add_argument("--folds", type=int, nargs="+", default=[1])
-    ap.add_argument("--epochs", type=int, default=60)
-    ap.add_argument("--patience", type=int, default=10)
-    ap.add_argument("--batch", type=int, default=32)
+    ap.add_argument("--folds", nargs="+", default=["1"])
+    ap.add_argument("--cond", default="clean", choices=["clean", "aug"])
+    ap.add_argument("--epochs", type=int, default=hp["epochs"])
+    ap.add_argument("--workers", type=int, default=0)
+    ap.add_argument("--limit", type=int, help="smoke test: use only this many clips per split")
     ap.add_argument("--overfit32", action="store_true")
     args = ap.parse_args()
-
-    cfg = load_config()
+    hp["epochs"] = args.epochs
     wavs, meta = load_esc50()
-    labels = meta.target.to_numpy()
     critical = critical_ids(meta, cfg)
-    logmel = LogMel(cfg)
-    with torch.no_grad():   # computed once; 2000 x 1 x 64 x 251
-        X = torch.cat([logmel(torch.from_numpy(wavs[i:i + 100])) for i in range(0, len(wavs), 100)])
-    y = torch.from_numpy(labels).long()
 
     if args.overfit32:
         torch.manual_seed(cfg["seed"])
-        idx = torch.from_numpy(np.random.default_rng(0).choice(len(X), 32, replace=False))
+        idx = np.random.default_rng(0).choice(len(wavs), 32, replace=False)
+        X, y = logmels(wavs[idx], cfg), torch.from_numpy(meta.target.to_numpy()[idx]).long()
         model = CNN().to(DEVICE)
-        model.set_norm(X[idx].to(DEVICE))
-        overfit32(model, X[idx], y[idx])
+        model.set_norm(X.to(DEVICE))
+        overfit32(model, X, y)
         return
 
-    for fold in args.folds:
-        torch.manual_seed(cfg["seed"] + fold)
-        tr, va, te = split_indices(meta, fold, cfg)
-        model = CNN().to(DEVICE)
-        model.set_norm(X[tr].to(DEVICE))
-        opt = torch.optim.Adam(model.parameters(), lr=1e-3)
-        best_acc, best_state, stale, log = -1.0, None, 0, []
-        for epoch in range(1, args.epochs + 1):
-            t0 = time.time()
-            loss, acc = run_epoch(model, X[tr], y[tr], opt, args.batch)
-            val_acc = float((predict(model, X[va]).argmax(1) == labels[va]).mean())
-            log.append({"epoch": epoch, "loss": loss, "train_acc": acc, "val_acc": val_acc,
-                        "seconds": time.time() - t0})
-            print(f"fold {fold} epoch {epoch}: loss {loss:.3f} train {acc:.3f} val {val_acc:.3f} "
-                  f"({log[-1]['seconds']:.0f}s)", flush=True)
-            pd.DataFrame(log).to_csv(ROOT / "results" / "logs" / f"m2_clean_f{fold}.csv", index=False)
-            if val_acc > best_acc:
-                best_acc, best_state, stale = val_acc, copy.deepcopy(model.state_dict()), 0
-                torch.save(best_state, ROOT / "results" / "checkpoints" / f"m2_clean_f{fold}.pt")
-            else:
-                stale += 1
-                if stale >= args.patience:
-                    break
+    def build(tr, seed):
+        torch.manual_seed(seed)
+        model = WaveCNN()
+        model.cnn.set_norm(logmels(wavs[tr], cfg))   # per-mel statistics from the training clips only
+        return model
 
-        model.load_state_dict(best_state)
-        pv, pt = predict(model, X[va]), predict(model, X[te])
-        save_preds(ROOT / "results" / "val" / f"m2_clean_f{fold}.npz", pv, labels[va], meta.filename[va])
-        save_preds(ROOT / "results" / "preds" / "m2_clean" / f"fold{fold}" / "clean_none.npz",
-                   pt, labels[te], meta.filename[te])
-        row = {"fold": fold, "val_accuracy": best_acc, **summarise(pt, labels[te], critical, cfg["tau"])}
-        print(row)
-        path = ROOT / "results" / "metrics" / "m2_clean.csv"
-        old = pd.read_csv(path) if path.exists() else pd.DataFrame(columns=["fold"])
-        pd.concat([old[old.fold != fold], pd.DataFrame([row])]).sort_values("fold").to_csv(path, index=False)
+    for fold in parse_folds(args.folds):
+        if done("m2", args.cond, fold):
+            print(f"m2_{args.cond}_f{fold} already trained, skipping")
+            continue
+        run_fold("m2", args.cond, fold, build, wavs, meta, critical, cfg, hp, workers=args.workers,
+                 limit=args.limit, state_of=lambda m: m.cnn.state_dict())
 
 
 if __name__ == "__main__":

@@ -33,6 +33,20 @@ class CNN(nn.Module):
         return self.fc(self.drop(x.mean(dim=(2, 3))))
 
 
+class WaveCNN(nn.Module):
+    """Waveforms -> logits, for the shared training loop. Only `cnn` is saved to the checkpoint."""
+
+    def __init__(self, cnn=None):
+        super().__init__()
+        self.logmel = LogMel()
+        self.cnn = cnn or CNN()
+
+    def forward(self, wavs):
+        with torch.autocast(wavs.device.type, enabled=False):   # the STFT needs full precision
+            features = self.logmel(wavs.float())
+        return self.cnn(features)
+
+
 class CNNPredictor(Predictor):
     def __init__(self, model, name="m2_clean", device="cpu", batch_size=64):
         self.model = model.to(device).eval()
@@ -46,9 +60,9 @@ class CNNPredictor(Predictor):
         return cls(model, **kw)
 
     @torch.no_grad()
-    def _proba(self, wavs):
+    def _logprob(self, wavs):
         out = []
         for i in range(0, len(wavs), self.batch_size):
             x = torch.from_numpy(np.ascontiguousarray(wavs[i:i + self.batch_size])).to(self.device)
-            out.append(self.model(self.logmel(x)).softmax(dim=1).cpu().numpy())
+            out.append(self.model(self.logmel(x)).log_softmax(dim=1).cpu().numpy())
         return np.concatenate(out)

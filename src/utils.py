@@ -42,3 +42,18 @@ def git_commit():
                                        stderr=subprocess.DEVNULL, text=True).strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
+
+
+def results_dir():
+    """`results/`, or DHH_RESULTS_DIR (used for smoke tests so they do not touch real results)."""
+    return Path(os.environ.get("DHH_RESULTS_DIR", ROOT / "results"))
+
+
+def parse_folds(tokens):
+    """['1-5'] or ['1', '3'] -> [1, 2, 3, 4, 5] / [1, 3]."""
+    folds = []
+    for t in tokens:
+        lo, _, hi = str(t).partition("-")
+        folds += range(int(lo), int(hi or lo) + 1)
+    assert folds and set(folds) <= {1, 2, 3, 4, 5}, f"bad folds: {tokens}"
+    return sorted(set(folds))

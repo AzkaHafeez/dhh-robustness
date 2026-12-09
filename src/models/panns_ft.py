@@ -2,14 +2,18 @@
 
 Model code is copied from https://github.com/qiuqiangkong/audioset_tagging_cnn
 (pytorch/models.py, MIT licence, Kong et al., "PANNs", IEEE/ACM TASLP 2020).
-Changes: the mixup branch of forward() is removed (it needs pytorch_utils, and we do not use mixup).
+Changes: the mixup branch of forward() is removed (it needs pytorch_utils, and we do not use mixup);
+the spectrogram front end is kept in full precision under mixed-precision training.
 Weights: Cnn14_16k_mAP=0.438.pth from https://zenodo.org/record/3987831
 """
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torchlibrosa.augmentation import SpecAugmentation
 from torchlibrosa.stft import LogmelFilterBank, Spectrogram
+
+from .base import Predictor
 
 AUDIOSET_CLASSES = 527
 
@@ -104,8 +108,9 @@ class Cnn14_16k(nn.Module):
 
     def forward(self, input):
         """input: (batch_size, data_length) at 16 kHz -> dict(clipwise_output, embedding)."""
-        x = self.spectrogram_extractor(input)   # (batch_size, 1, time_steps, freq_bins)
-        x = self.logmel_extractor(x)            # (batch_size, 1, time_steps, mel_bins)
+        with torch.autocast(input.device.type, enabled=False):   # |STFT|^2 overflows float16 under AMP
+            x = self.spectrogram_extractor(input.float())   # (batch_size, 1, time_steps, freq_bins)
+            x = self.logmel_extractor(x)                    # (batch_size, 1, time_steps, mel_bins)
 
         x = x.transpose(1, 3)
         x = self.bn0(x)
@@ -152,3 +157,36 @@ def replace_head(model, n_classes=50):
     model.fc_audioset = nn.Linear(2048, n_classes, bias=True)
     init_layer(model.fc_audioset)
     return model
+
+
+class PannsTransfer(nn.Module):
+    """M4: all CNN14 layers trainable, new linear head on the 2048-d embedding (PANNs' transfer template)."""
+
+    def __init__(self, base=None, n_classes=50):
+        super().__init__()
+        self.base = base or Cnn14_16k()
+        self.fc = nn.Linear(2048, n_classes, bias=True)
+        init_layer(self.fc)
+
+    def forward(self, wavs):
+        return self.fc(self.base(wavs)["embedding"])
+
+
+class PannsPredictor(Predictor):
+    def __init__(self, model, name="m4_clean", device="cpu", batch_size=32):
+        self.model = model.to(device).eval()
+        self.name, self.device, self.batch_size = name, device, batch_size
+
+    @classmethod
+    def load(cls, path, **kw):
+        model = PannsTransfer()
+        model.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
+        return cls(model, **kw)
+
+    @torch.no_grad()
+    def _logprob(self, wavs):
+        out = []
+        for i in range(0, len(wavs), self.batch_size):
+            x = torch.from_numpy(np.ascontiguousarray(wavs[i:i + self.batch_size])).to(self.device)
+            out.append(self.model(x).log_softmax(dim=1).cpu().numpy())
+        return np.concatenate(out)

@@ -25,3 +25,5 @@ __pycache__/
 *.joblib
 !.gitkeep
 results/logs/*_console.txt
+*.last
+*.tmp

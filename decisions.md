@@ -29,3 +29,12 @@ Roadmap defaults adopted unless noted.
 - PANNs `Cnn14_16k_mAP=0.438.pth` from https://zenodo.org/record/3987831 (358,668,570 bytes). Loads with zero missing/unexpected keys; sensible AudioSet top-5 for siren, dog, alarm clock, car horn, crying baby (`python -m src.models.check_panns`).
 - Model code copied from audioset_tagging_cnn (MIT) into `src/models/panns_ft.py`; AudioSet labels in `configs/audioset_class_labels.csv`. The checkpoint stays out of git (`*.pth` ignored).
 - YAMNet runs in a Kaggle notebook only (TensorFlow): `notebooks/model_checks.ipynb`.
+
+## Week 2 choices
+- Test predictions come only from `run_grid`, on the float16 audio materialised from the frozen manifests. Training scripts write checkpoints, validation predictions and their own metrics.
+- Saved log-probs: log-softmax for M2 and M4; log of the model probabilities for M1 (Platt-scaled) and M3.
+- Augmentation (condition b): reverb with p = 0.5, then noise with p = 0.8 at SNR ~ U(0, 20) dB. The proposal fixes only the SNR range. Pool of 1,000 MUSAN segments and 600 simulated RIRs per seed.
+- M2 moved to a training loop shared with M4 (features computed per batch). All five folds retrained; the Week 1 fold-1 result was 79.25%.
+- M3: logistic regression on mean-pooled YAMNet embeddings, C chosen from {0.01, 0.1, 1, 10} on validation.
+- M4: all CNN14 layers trainable, new linear head on the 2048-d embedding, PANNs' SpecAugment kept. Adam 1e-4, batch 32, up to 30 epochs, patience 6.
+- Week 2 evaluates clean and noise only; reverb, clipping and overlap run in Week 3 (T9).

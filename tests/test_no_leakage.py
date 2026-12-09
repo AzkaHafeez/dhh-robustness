@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -22,3 +23,15 @@ def test_train_and_test_corpora_are_disjoint():
         for r in man[man.kind == "overlap"].itertuples():
             assert r.interferer_id in labels, "interferer must come from the same fold"
             assert labels[r.interferer_id] != r.label
+
+
+def test_validation_files_never_contain_test_fold_clips():
+    """Temperature is fitted on these files (D1), so they must not touch the test fold."""
+    files = sorted((ROOT / "results" / "val").glob("*_f*.npz"))
+    if not files:
+        pytest.skip("no validation predictions yet")
+    folds = {f: set(pd.read_csv(M / f"test_manifest_fold{f}.csv", usecols=["clip_id"]).clip_id)
+             for f in range(1, 6)}
+    for path in files:
+        fold = int(path.stem.rsplit("_f", 1)[1])
+        assert not set(np.load(path)["clip_id"]) & folds[fold], path.name
