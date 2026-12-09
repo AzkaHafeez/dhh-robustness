@@ -1,6 +1,6 @@
 """Frozen YAMNet embeddings for M3 (TensorFlow; run in its own Kaggle notebook).
 
-    python -m src.features.yamnet --check                              # 5-clip label sanity check
+    python -m src.features.yamnet --check                              # label sanity check (40 clips)
     python -m src.features.yamnet --clean                              # all 2000 clean clips
     python -m src.features.yamnet --folds 1-5 --kinds clean,noise      # the materialised test sets
 """
@@ -36,18 +36,24 @@ def embed(wavs):
     return np.stack([model(np.asarray(w, np.float32))[1].numpy().mean(axis=0) for w in wavs])
 
 
-def check():
+def check(min_rate=0.5):
+    """Sensible AudioSet labels? All fold-1 clips of five classes (8 each): one odd recording does not
+    decide it, while a wrong sample rate or broken input still fails every class."""
     model = load_yamnet()
     names = pd.read_csv(model.class_map_path().numpy().decode("utf-8")).display_name.tolist()
     wavs, meta = load_esc50()
     ok = True
     for cls, words in EXPECT.items():
-        i = int(meta[(meta.fold == 1) & (meta.category == cls)].index[0])
-        scores = model(np.asarray(wavs[i], np.float32))[0].numpy().mean(axis=0)
-        top = [names[j] for j in np.argsort(scores)[::-1][:5]]
-        hit = any(w in n.lower() for n in top for w in words)
-        ok &= hit
-        print("ok  " if hit else "FAIL", f"{cls:12s} {meta.filename[i]}: {', '.join(top)}")
+        hits = []
+        for i in meta[(meta.fold == 1) & (meta.category == cls)].index:
+            scores = model(np.asarray(wavs[i], np.float32))[0].numpy().mean(axis=0)
+            top = [names[j] for j in np.argsort(scores)[::-1][:5]]
+            hits.append(any(w in n.lower() for n in top for w in words))
+            if not hits[-1]:
+                print(f"     miss {meta.filename[i]}: {', '.join(top)}")
+        passed = np.mean(hits) >= min_rate
+        ok &= passed
+        print("ok  " if passed else "FAIL", f"{cls:12s} {sum(hits)}/{len(hits)} clips with a matching top-5 label")
     print("YAMNet PASS" if ok else "YAMNet CHECK FAILED")
     if not ok:
         raise SystemExit(1)
