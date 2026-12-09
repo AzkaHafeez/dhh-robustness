@@ -39,19 +39,19 @@ Roadmap defaults adopted unless noted.
 - M4: all CNN14 layers trainable, new linear head on the 2048-d embedding, PANNs' SpecAugment kept. Adam 1e-4, batch 32, up to 30 epochs, patience 6.
 - Week 2 evaluates clean and noise only; reverb, clipping and overlap run in Week 3 (T9).
 
-## Week 2 results (clean training, 5 folds, tag v0.2-baselines)
+## Week 2 results (clean training, 5 folds; M2 at tag v0.2.2-m2, M1 and M4 at v0.2-baselines)
 | Model | Clean accuracy | Critical recall | Accuracy at -5 dB |
 |---|---|---|---|
 | M1 MFCC+SVM | 45.9 ± 4.3% | 56.8% | 15.9% |
-| M2 log-mel CNN | 73.0 ± 4.4% | 83.9% | 33.7% |
+| M2 log-mel CNN | 78.8 ± 2.1% | 85.7% | 38.6% |
 | M3 YAMNet + LR | 83.7 ± 2.2% | 90.7% | 45.4% |
 | M4 CNN14 fine-tuned | 93.2 ± 1.9% | 97.9% | 69.8% |
 
 - M4 is close to the published 94.7%, so the fallback is not needed. Frozen PANNs + LR (the fallback) gives 91.7%.
-- M2: fold 1 is 74.3% against 79.3% in Week 1. The two training curves agree up to epoch 40; Week 1 reached its best checkpoint at epoch 53, the new run stopped at 52. Validation accuracy (about 160 clips) swings several points between epochs, so early stopping is noisy. Settings were left unchanged, because tuning after seeing test scores would bias the benchmark.
 - YAMNet check: the single crying-baby clip used first (1-187207-A-20) is heard as speech/rooster. The check now uses all fold-1 clips of five classes (38/40 recognised, crying baby 7/8). `v0.2.1-yamnet` differs from `v0.2-baselines` only in that check.
-- Week 2 checkpoints for M2 and M4 are in the output of the private Kaggle notebook `dhh-week2-gpu`.
+- Checkpoints are in the outputs of the private Kaggle notebooks `dhh-week2-m2` (M2) and `dhh-week2-gpu` (M4; its M2 files are superseded).
 
 ## M2 recipe change (before any augmented training)
 - M2 now uses a cosine learning-rate schedule from 1e-3 over 60 epochs with no early stop; the checkpoint with the best validation accuracy is still kept. Reason: with a constant rate, validation accuracy moved 3-6 points between late epochs, which would blur the clean-versus-augmented comparison.
 - The choice was made from training and validation curves, applies to both M2 conditions, and the new result is kept whatever it scores. The earlier M2 numbers (73.0%) are superseded.
+- Outcome: clean accuracy 73.0 ± 4.4% -> 78.8 ± 2.1%; late-epoch validation swing 3-6 points -> 1-2 points. Critical recall at -5 dB went from 30.0% to 28.6%.
