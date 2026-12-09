@@ -76,8 +76,12 @@ def read_rir_list(path):
 
 
 def rir_lists(cfg, root):
-    train = [p for r in ("smallroom", "mediumroom", "largeroom")
-             for p in read_rir_list(root / "slr28" / "simulated_rirs" / r / "rir_list")]
+    rng = np.random.default_rng(cfg["seed"])
+    train = []
+    for r in ("smallroom", "mediumroom", "largeroom"):    # 20,000 per size is far more than needed
+        paths = read_rir_list(root / "slr28" / "simulated_rirs" / r / "rir_list")
+        keep = rng.choice(len(paths), size=cfg["rir_train_per_size"], replace=False)
+        train += [paths[i] for i in sorted(keep)]
     write_list(pd.DataFrame({"path": train}), "rir_train.csv")
 
     test = read_rir_list(root / "slr28" / "real_rirs_isotropic_noises" / "rir_list")

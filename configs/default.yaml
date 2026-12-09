@@ -17,5 +17,6 @@ grid:                    # 16 test conditions per clip
 rt60_bins: {min: 0.1, short_max: 0.3, medium_max: 0.7}   # seconds (D5)
 silence_threshold_db: -40
 val_fraction: 0.1        # grouped by src_file (D1)
+rir_train_per_size: 1000   # simulated RIRs kept per room size (small/medium/large)
 babble: {n_files: 300, seconds: 10, talkers: [3, 5]}
 seed: 2026
