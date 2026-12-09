@@ -51,3 +51,7 @@ Roadmap defaults adopted unless noted.
 - M2: fold 1 is 74.3% against 79.3% in Week 1. The two training curves agree up to epoch 40; Week 1 reached its best checkpoint at epoch 53, the new run stopped at 52. Validation accuracy (about 160 clips) swings several points between epochs, so early stopping is noisy. Settings were left unchanged, because tuning after seeing test scores would bias the benchmark.
 - YAMNet check: the single crying-baby clip used first (1-187207-A-20) is heard as speech/rooster. The check now uses all fold-1 clips of five classes (38/40 recognised, crying baby 7/8). `v0.2.1-yamnet` differs from `v0.2-baselines` only in that check.
 - Week 2 checkpoints for M2 and M4 are in the output of the private Kaggle notebook `dhh-week2-gpu`.
+
+## M2 recipe change (before any augmented training)
+- M2 now uses a cosine learning-rate schedule from 1e-3 over 60 epochs with no early stop; the checkpoint with the best validation accuracy is still kept. Reason: with a constant rate, validation accuracy moved 3-6 points between late epochs, which would blur the clean-versus-augmented comparison.
+- The choice was made from training and validation curves, applies to both M2 conditions, and the new result is kept whatever it scores. The earlier M2 numbers (73.0%) are superseded.

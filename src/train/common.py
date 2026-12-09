@@ -22,7 +22,7 @@ def run_fold(name, cond, fold, build_model, wavs, meta, critical, cfg, hp, *, wo
     augmenter = Augmenter(cfg, seed=seed) if cond == "aug" else None   # validation stays clean
     last = out / "checkpoints" / f"{tag}.last"
     val_lp, val_acc = fit(model, wavs, labels, tr, va, lr=hp["lr"], epochs=hp["epochs"],
-                          patience=hp["patience"], batch=hp["batch"], seed=seed, augmenter=augmenter,
+                          patience=hp["patience"], batch=hp["batch"], schedule=hp.get("schedule"), seed=seed, augmenter=augmenter,
                           workers=workers, ckpt=out / "checkpoints" / f"{tag}.pt", last=last,
                           log=out / "logs" / f"{tag}.csv", state_of=state_of, tag=tag)
     save_preds(out / "val" / f"{tag}.npz", np.exp(val_lp), labels[va], meta.filename.to_numpy()[va], val_lp)

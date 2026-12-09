@@ -37,10 +37,11 @@ def test_deep_predictors_return_log_softmax():
         assert np.allclose(np.exp(logprobs), probs, atol=1e-5)
 
 
-def test_loop_saves_loadable_checkpoint_and_resumes(tmp_path):
+@pytest.mark.parametrize("schedule", [None, "cosine"])
+def test_loop_saves_loadable_checkpoint_and_resumes(tmp_path, schedule):
     wavs = (np.random.default_rng(0).standard_normal((12, 80000)) * 0.1).astype(np.float32)
     labels = np.arange(12) % 2
-    kw = dict(lr=1e-3, patience=5, batch=4, seed=1, device="cpu", ckpt=tmp_path / "m.pt",
+    kw = dict(lr=1e-3, patience=5, batch=4, seed=1, schedule=schedule, device="cpu", ckpt=tmp_path / "m.pt",
               last=tmp_path / "m.last", log=tmp_path / "log.csv", state_of=lambda m: m.cnn.state_dict())
     tr, va = np.arange(8), np.arange(8, 12)
     fit(WaveCNN(), wavs, labels, tr, va, epochs=1, **kw)
@@ -48,5 +49,7 @@ def test_loop_saves_loadable_checkpoint_and_resumes(tmp_path):
     assert val_lp.shape == (4, 50)
     assert len((tmp_path / "log.csv").read_text().splitlines()) == 3   # header, epoch 1, resumed epoch 2
     assert torch.load(tmp_path / "m.last", weights_only=False)["epoch"] == 2
+    lrs = [float(line.split(",")[-1]) for line in (tmp_path / "log.csv").read_text().splitlines()[1:]]
+    assert lrs[1] < lrs[0] if schedule else lrs[1] == lrs[0]
     saved = CNNPredictor.load(tmp_path / "m.pt")
     assert np.allclose(saved.predict_logprob(wavs[va]), val_lp, atol=1e-4)

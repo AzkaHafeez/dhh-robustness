@@ -31,13 +31,16 @@ def atomic_save(obj, path):
 
 
 def fit(model, wavs, labels, tr, va, *, lr, epochs, patience, batch, seed, ckpt, last, log,
-        augmenter=None, workers=0, device=DEVICE, state_of=lambda m: m.state_dict(), tag=""):
+        augmenter=None, workers=0, device=DEVICE, schedule=None, state_of=lambda m: m.state_dict(), tag=""):
     """Train `model` (waveforms -> logits). Returns (validation log-probs, best validation accuracy)
     and leaves the best weights loaded. `state_of` picks what is written to `ckpt`.
+    schedule="cosine" lowers the learning rate from `lr` towards zero over `epochs`.
     """
     model.to(device)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     scaler = torch.amp.GradScaler(device, enabled=device == "cuda")
+    assert schedule in (None, "cosine"), schedule
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs) if schedule else None
     data = WavDataset(wavs, labels, tr, augmenter, seed)
     history, best_acc, best_state, stale, start = [], -1.0, None, 0, 1
     if last.exists():
@@ -45,6 +48,8 @@ def fit(model, wavs, labels, tr, va, *, lr, epochs, patience, batch, seed, ckpt,
         model.load_state_dict(s["model"])
         opt.load_state_dict(s["opt"])
         scaler.load_state_dict(s["scaler"])
+        if sched:
+            sched.load_state_dict(s["sched"])
         history, best_acc, best_state, stale, start = (s["history"], s["best_acc"], s["best_state"],
                                                        s["stale"], s["epoch"] + 1)
         print(f"{tag} resuming from epoch {start}", flush=True)
@@ -73,7 +78,9 @@ def fit(model, wavs, labels, tr, va, *, lr, epochs, patience, batch, seed, ckpt,
             seen += len(yb)
         val_acc = float((predict_logprobs(model, wavs, va, device=device).argmax(1) == labels[va]).mean())
         history.append({"epoch": epoch, "loss": total / seen, "train_acc": correct / seen,
-                        "val_acc": val_acc, "seconds": time.time() - t0})
+                        "val_acc": val_acc, "seconds": time.time() - t0, "lr": opt.param_groups[0]["lr"]})
+        if sched:
+            sched.step()
         h = history[-1]
         print(f"{tag} epoch {epoch}: loss {h['loss']:.3f} train {h['train_acc']:.3f} "
               f"val {val_acc:.3f} ({h['seconds']:.0f}s)", flush=True)
@@ -86,7 +93,7 @@ def fit(model, wavs, labels, tr, va, *, lr, epochs, patience, batch, seed, ckpt,
         else:
             stale += 1
         atomic_save({"model": model.state_dict(), "opt": opt.state_dict(), "scaler": scaler.state_dict(),
-                     "history": history, "best_acc": best_acc, "best_state": best_state,
+                     "sched": sched.state_dict() if sched else None, "history": history, "best_acc": best_acc, "best_state": best_state,
                      "stale": stale, "epoch": epoch}, last)
 
     model.load_state_dict(best_state)
