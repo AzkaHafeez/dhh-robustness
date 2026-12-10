@@ -96,11 +96,205 @@ def plot_reliability(probs_by_label, y, out, n_bins=15):
     plt.close(fig)
 
 
-def main():
-    table = pd.read_csv(results_dir() / "metrics" / "all_metrics.csv", dtype={"level": str})
-    out = results_dir() / "figures" / "snr_clean.png"
-    snr_curves(table, out)
+# training conditions (RQ2): their own validated hues (violet, green, magenta), plus marker and line style
+COND_STYLE = {"clean": ("(a) clean training", "#6a4ce2", "o", "-"),
+              "aug": ("(b) noise + reverb augmentation", "#008a17", "s", "-"),
+              "denoise": ("(c) denoiser first", "#ee7fac", "^", "--")}
+OTHER_KINDS = {"reverb": ("Reverberation (measured RIRs)", ["short", "medium", "long"], "RT60 bin"),
+               "clip": ("Clipping", ["0.5", "0.3", "0.15", "0.08"], "clip level (fraction of peak)"),
+               "overlap": ("Overlap with another class", ["5", "0", "-5"], "target-to-interferer ratio (dB)")}
+
+
+def save(fig, out):
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=160)
+    plt.close(fig)
     print("->", out)
+
+
+def rq2_conditions(table, out):
+    """Per model: clean training vs augmentation vs denoiser, accuracy and critical recall vs SNR."""
+    t = table[table.kind.isin(["clean", "noise"])]
+    models = [m for m in STYLE if m in set(t.model)]
+    metrics = [("accuracy", "Accuracy"), ("critical_recall", "Critical recall")]
+    fig, axes = plt.subplots(2, len(models), figsize=(3.4 * len(models), 6.4), sharey=True, squeeze=False)
+    for col, m in enumerate(models):
+        for row, (metric, ylabel) in enumerate(metrics):
+            ax = axes[row, col]
+            for cond, (label, colour, marker, ls) in COND_STYLE.items():
+                d = t[(t.model == m) & (t.cond == cond) & (t.metric == metric)]
+                if d.empty:
+                    continue
+                stats = d.groupby(["kind", "level"]).value.agg(["mean", "std"]).fillna(0.0)
+                if "noise" not in stats.index.get_level_values(0):
+                    continue
+                noise = stats.loc["noise"].reindex([str(x) for x in SNRS])
+                kw = dict(color=colour, marker=marker, markersize=6, markeredgecolor="white",
+                          markeredgewidth=1, capsize=2.5, elinewidth=0.8)
+                ax.errorbar(SNRS, noise["mean"], yerr=noise["std"], linewidth=2, linestyle=ls, label=label, **kw)
+                if "clean" in stats.index.get_level_values(0):
+                    c = stats.loc["clean"].loc["none"]
+                    ax.errorbar([CLEAN_X], [c["mean"]], yerr=[c["std"]], linestyle="none", **kw)
+            ax.axvline(24, color=GRID, linewidth=1)
+            ax.set_xticks([CLEAN_X] + SNRS, ["clean"] + [str(x) for x in SNRS])
+            ax.set_xlim(31, -8.5)
+            ax.set_ylim(0, 1.02)
+            if row == 0:
+                ax.set_title(STYLE[m][0], color=INK, fontsize=10, loc="left")
+            if col == 0:
+                ax.set_ylabel(ylabel, color=INK, fontsize=9)
+            if row == 1:
+                ax.set_xlabel("SNR (dB), unseen DEMAND noise", color=INK, fontsize=8)
+            tidy(ax)
+    fig.suptitle("RQ2: does augmentation or a denoiser recover performance on unseen noise? (mean ± SD over folds)",
+                 color=INK, fontsize=11, x=0.01, ha="left")
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False, fontsize=9)
+    fig.tight_layout(rect=(0, 0.05, 1, 0.95))
+    save(fig, out)
+
+
+def other_corruptions(table, out, metric="accuracy"):
+    """Reverb, clipping and overlap: one row per training condition, grouped bars per model."""
+    t = table[(table.metric == metric) & table.kind.isin(["clean", *OTHER_KINDS])]
+    conds = [c for c in COND_STYLE if c in set(t.cond)]
+    models = [m for m in STYLE if m in set(t.model)]
+    widths = [len(v[1]) + 1 for v in OTHER_KINDS.values()]
+    fig, axes = plt.subplots(len(conds), 3, figsize=(13, 3.1 * len(conds)), sharey=True, squeeze=False,
+                             gridspec_kw={"width_ratios": widths})
+    bar = 0.8 / len(models)
+    for r, cond in enumerate(conds):
+        for c, (kind, (title, levels, xlabel)) in enumerate(OTHER_KINDS.items()):
+            ax = axes[r, c]
+            ticks = ["clean"] + levels
+            for i, m in enumerate(models):
+                d = t[(t.model == m) & (t.cond == cond)]
+                stats = d.groupby(["kind", "level"]).value.agg(["mean", "std"])
+                keys = [("clean", "none")] + [(kind, lv) for lv in levels]
+                mean = [stats["mean"].get(k, np.nan) for k in keys]
+                std = [stats["std"].get(k, np.nan) for k in keys]
+                x = np.arange(len(keys)) + (i - (len(models) - 1) / 2) * bar
+                ax.bar(x, mean, width=bar * 0.88, yerr=std, color=STYLE[m][1], label=STYLE[m][0],
+                       error_kw=dict(elinewidth=0.7, capsize=1.5, ecolor=MUTED))
+            ax.set_xticks(np.arange(len(ticks)), ticks)
+            ax.set_ylim(0, 1.02)
+            if r == 0:
+                ax.set_title(title, color=INK, fontsize=10, loc="left")
+            if r == len(conds) - 1:
+                ax.set_xlabel(xlabel, color=INK, fontsize=8)
+            if c == 0:
+                ax.set_ylabel(f"{COND_STYLE[cond][0]}\n{metric.replace('_', ' ')}", color=INK, fontsize=8)
+            tidy(ax)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=len(models), frameon=False, fontsize=9)
+    fig.suptitle(f"RQ1: reverberation, clipping and overlap ({metric.replace('_', ' ')}, mean ± SD over folds)",
+                 color=INK, fontsize=11, x=0.01, ha="left")
+    fig.tight_layout(rect=(0, 0.05, 1, 0.96))
+    save(fig, out)
+
+
+def per_class_recall(preds_dir, model, cond, classes, kinds_levels):
+    """Recall of each class in `classes`, pooled over all folds, for each (kind, level)."""
+    out = np.full((len(classes), len(kinds_levels)), np.nan)
+    for j, (kind, level) in enumerate(kinds_levels):
+        files = sorted((preds_dir / f"{model}_{cond}").glob(f"fold*/{kind}_{level}.npz"))
+        if not files:
+            continue
+        y = np.concatenate([np.load(f)["y"] for f in files])
+        pred = np.concatenate([np.load(f)["probs"].argmax(1) for f in files])
+        for i, c in enumerate(classes):
+            out[i, j] = (pred[y == c] == c).mean()
+    return out
+
+
+def critical_heatmap(preds_dir, out, critical, names, cond="clean"):
+    """Recall of each critical class as noise rises, one panel per model (pooled over the 5 folds)."""
+    cols = [("clean", "none")] + [("noise", str(x)) for x in SNRS]
+    models = [m for m in STYLE if (preds_dir / f"{m}_{cond}").exists()]
+    fig, axes = plt.subplots(1, len(models), figsize=(3.3 * len(models) + 1, 3.6), sharey=True, squeeze=False)
+    for ax, m in zip(axes[0], models):
+        r = per_class_recall(preds_dir, m, cond, critical, cols)
+        im = ax.imshow(r, vmin=0, vmax=1, cmap="Blues", aspect="auto")
+        for (i, j), v in np.ndenumerate(r):
+            if not np.isnan(v):
+                ax.text(j, i, f"{v * 100:.0f}", ha="center", va="center", fontsize=7,
+                        color="white" if v > 0.6 else INK)
+        ax.set_xticks(range(len(cols)), ["clean"] + [str(x) for x in SNRS], fontsize=8)
+        ax.set_yticks(range(len(critical)), [names[c].replace("_", " ") for c in critical], fontsize=8)
+        ax.set_title(STYLE[m][0], color=INK, fontsize=10, loc="left")
+        ax.set_xlabel("SNR (dB)", color=INK, fontsize=8)
+        ax.tick_params(length=0, colors=MUTED)
+        for side in ax.spines.values():
+            side.set_visible(False)
+    fig.colorbar(im, ax=axes[0].tolist(), fraction=0.02, pad=0.01, label="recall (cell values in %)")
+    fig.suptitle(f"Critical-class recall under DEMAND noise, condition ({'abc'[list(COND_STYLE).index(cond)]}) "
+                 f"{cond}, pooled over folds", color=INK, fontsize=11, x=0.01, ha="left")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=160, bbox_inches="tight")
+    plt.close(fig)
+    print("->", out)
+
+
+def reliability_grid(preds_dir, temps, out, cond="clean", kind="clean", level="none", n_bins=15):
+    """Reliability diagrams per model before and after temperature scaling (pooled over folds)."""
+    from .calibration import apply_temperature
+    models = [m for m in STYLE if (preds_dir / f"{m}_{cond}").exists()]
+    fig, axes = plt.subplots(2, len(models), figsize=(3.1 * len(models), 6), squeeze=False)
+    width = 1 / n_bins
+    centres = (np.arange(n_bins) + 0.5) * width
+    for col, m in enumerate(models):
+        files = sorted((preds_dir / f"{m}_{cond}").glob(f"fold*/{kind}_{level}.npz"))
+        y, before, after = [], [], []
+        for f in files:
+            d, fold = np.load(f), int(f.parent.name[4:])
+            T = temps.loc[(m, cond, fold), "T"]
+            y.append(d["y"])
+            before.append(d["probs"])
+            after.append(apply_temperature(d["logprobs"], T))
+        y = np.concatenate(y)
+        for row, (label, probs) in enumerate([("before", np.concatenate(before)),
+                                               ("after T", np.concatenate(after))]):
+            ax = axes[row, col]
+            acc, _, count = reliability_curve(probs, y, n_bins)
+            used = count > 0
+            ax.bar(centres[used], acc[used], width=width * 0.88, color=STYLE[m][1])
+            ax.plot([0, 1], [0, 1], color=MUTED, linewidth=1, linestyle="--")
+            ax.set(xlim=(0, 1), ylim=(0, 1))
+            ax.set_title(f"{m.upper()} {label}: ECE {ece(probs, y, n_bins):.3f}", fontsize=9, color=INK, loc="left")
+            if row == 1:
+                ax.set_xlabel("confidence", color=INK, fontsize=8)
+            if col == 0:
+                ax.set_ylabel("accuracy", color=INK, fontsize=8)
+            tidy(ax)
+    where = "clean test input" if kind == "clean" else f"{kind} {level} dB" if kind == "noise" else f"{kind} {level}"
+    fig.suptitle(f"RQ3: reliability, condition {cond}, {where} (pooled over folds; T fitted on validation)",
+                 color=INK, fontsize=11, x=0.01, ha="left")
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    save(fig, out)
+
+
+def main():
+    from ..data.esc50 import class_names, critical_ids, load_meta
+    from ..utils import load_config
+    table = pd.read_csv(results_dir() / "metrics" / "all_metrics.csv", dtype={"level": str})
+    figs, preds = results_dir() / "figures", results_dir() / "preds"
+    for cond in COND_STYLE:
+        if ((table.cond == cond) & (table.kind == "noise")).any():
+            snr_curves(table, figs / f"snr_{cond}.png", cond)
+            print("->", figs / f"snr_{cond}.png")
+    if table.cond.nunique() > 1:
+        rq2_conditions(table, figs / "rq2_conditions.png")
+    if table.kind.isin(list(OTHER_KINDS)).any():
+        other_corruptions(table, figs / "reverb_clip_overlap.png")
+        other_corruptions(table, figs / "reverb_clip_overlap_critical.png", metric="critical_recall")
+    meta = load_meta()
+    critical_heatmap(preds, figs / "critical_heatmap_clean.png", critical_ids(meta, load_config()),
+                     class_names(meta))
+    temps_path = results_dir() / "tables" / "temperatures.csv"
+    if temps_path.exists():
+        temps = pd.read_csv(temps_path).set_index(["model", "cond", "fold"])
+        reliability_grid(preds, temps, figs / "reliability_clean.png")
+        reliability_grid(preds, temps, figs / "reliability_noise0.png", kind="noise", level="0")
 
 
 if __name__ == "__main__":

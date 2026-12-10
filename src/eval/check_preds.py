@@ -1,6 +1,7 @@
 """Count and validate the saved predictions.
 
-    python -m src.eval.check_preds --models m1 m2 m3 m4 --cond clean --kinds clean,noise
+    python -m src.eval.check_preds                       # all 12 pairs x 16 conditions x 5 folds = 960
+    python -m src.eval.check_preds --models m1 m2 m3 m4 --conds clean --kinds clean,noise
 """
 import argparse
 import sys
@@ -42,19 +43,21 @@ def check(models, cond, folds, kinds):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", default=["m1", "m2", "m3", "m4"])
-    ap.add_argument("--cond", default="clean")
+    ap.add_argument("--conds", "--cond", nargs="+", default=["clean", "aug", "denoise"])
     ap.add_argument("--folds", nargs="+", default=["1-5"])
-    ap.add_argument("--kinds", default="clean,noise")
+    ap.add_argument("--kinds", default="all", help='comma list, or "all"')
     ap.add_argument("--out", help="also write the report to this file")
     args = ap.parse_args()
-    ok, expected, problems, commits = check(args.models, args.cond, parse_folds(args.folds),
-                                            args.kinds.split(","))
-    lines = [f"models={args.models} cond={args.cond} folds={args.folds} kinds={args.kinds}",
-             f"prediction files: {ok}/{expected}"]
-    for model, c in sorted(commits.items()):
-        note = "" if len(c) == 1 else "   WARNING: mixed code versions"
-        lines.append(f"  {model}: commit(s) {', '.join(sorted(c))}{note}")
-    lines += problems
+    ok = expected = 0
+    problems, lines = [], []
+    for cond in args.conds:
+        o, e, p, commits = check(args.models, cond, parse_folds(args.folds), args.kinds.split(","))
+        ok, expected, problems = ok + o, expected + e, problems + p
+        for model, c in sorted(commits.items()):
+            note = "" if len(c) == 1 else "   WARNING: mixed code versions"
+            lines.append(f"  {model}_{cond}: commit(s) {', '.join(sorted(c))}{note}")
+    lines = [f"models={args.models} conds={args.conds} folds={args.folds} kinds={args.kinds}",
+             f"prediction files: {ok}/{expected}"] + lines + problems
     print("\n".join(lines))
     if args.out:
         with open(args.out, "w", encoding="utf-8", newline="\n") as f:

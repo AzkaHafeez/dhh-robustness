@@ -55,3 +55,15 @@ Roadmap defaults adopted unless noted.
 - M2 now uses a cosine learning-rate schedule from 1e-3 over 60 epochs with no early stop; the checkpoint with the best validation accuracy is still kept. Reason: with a constant rate, validation accuracy moved 3-6 points between late epochs, which would blur the clean-versus-augmented comparison.
 - The choice was made from training and validation curves, applies to both M2 conditions, and the new result is kept whatever it scores. The earlier M2 numbers (73.0%) are superseded.
 - Outcome: clean accuracy 73.0 ± 4.4% -> 78.8 ± 2.1%; late-epoch validation swing 3-6 points -> 1-2 points. Critical recall at -5 dB went from 30.0% to 28.6%.
+
+## Week 3 choices (before any condition b/c test result)
+- Test audio: all 16 conditions are now materialised (reverb, clipping and overlap were left from A2.2). The reference statistics in `results/logs/materialize_stats.csv` cover all 80 files; the 30 clean/noise rows are unchanged.
+- Condition (b), M1 and M3: 3 offline augmented copies per clip (same sampler and settings as M2/M4), shared by both models so their augmentation arms see identical audio. The roadmap's 2 copies for M1 is unified to 3. Training uses the clean training clips plus the copies of those clips only; validation stays clean. Reference statistics: `results/logs/augment_stats.csv`.
+- Condition (b), M2 and M4: on-the-fly augmentation in the training loop, same hyperparameters as condition (a) (M2 cosine schedule over 60 epochs; M4 Adam 1e-4, patience 6).
+- Condition (c): noisereduce 3.0.3, `stationary=False`, all other parameters at library defaults (recorded by `src.denoise.spectral_gate.settings()`). Applied once to every test clip, clean included, and shared by all models; peak-limited like the mixtures. Reference statistics: `results/logs/denoise_stats.csv`.
+- Temperature scaling: one T per (model, condition, fold), fitted on that model's clean validation predictions. The denoise condition reuses the clean model's T (same model). M1 uses the log of its Platt probabilities.
+- Augmentation sanity gate is checked on validation accuracy before the test grid is run; augmentation is not re-tuned on test results.
+- Real-world clips: each fold's checkpoint predicts every clip (`fold{k}/real_world.npz`); results are the mean over folds and are reported apart from ESC-50. Clips of non-ESC-50 classes (e.g. doorbell) get label -1 and only enter the false-alarm rate. A 5 s window with the most energy is taken from longer recordings.
+- Demo: M2 augmented (fold 1), temperature-scaled with its validation T; falls back to M2 clean while the augmented checkpoint is absent. Alert card fires when the top-1 class is critical and its calibrated probability is at least τ.
+- `m4frozen` (frozen PANNs + LR) stays a Week 2 fallback figure only; it is not one of the 12 pairs.
+- Metric count: `all_metrics.csv` holds 6 metrics per prediction file, so the complete 12-pair grid is 960 × 6 = 5,760 rows.

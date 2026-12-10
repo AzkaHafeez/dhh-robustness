@@ -4,6 +4,7 @@ import torch
 
 from src.models.cnn import CNN, CNNPredictor, WaveCNN
 from src.models.panns_ft import PannsPredictor, PannsTransfer
+from src.train.augmented import stack_augmented
 from src.train.loop import fit
 from src.train.train_svm import fit_svm
 from src.train.train_yamnet_head import fit_head
@@ -16,16 +17,35 @@ def toy_features(n=200, seed=0):
 
 
 @pytest.mark.parametrize("fit_model", ["svm", "head"])
-def test_scaler_and_classifier_ignore_test_rows(fit_model):
+@pytest.mark.parametrize("n_copies", [0, 2])
+def test_scaler_and_classifier_ignore_test_rows(fit_model, n_copies):
+    """Clean (a) and offline-augmented (b) training: test and validation copies never reach the fit."""
     X, y = toy_features()
+    copies = [toy_features(seed=c + 1)[0] for c in range(n_copies)]
     tr, va, te = np.arange(120), np.arange(120, 160), np.arange(160, 200)
-    poisoned = X.copy()
-    poisoned[te] = 1e6
-    fitted = [fit_svm(Z, y, tr, va, 0) if fit_model == "svm" else fit_head(Z, y, tr, va, [0.1, 1.0])
-              for Z in (X, poisoned)]
+    fitted = []
+    for poison in (False, True):
+        Z, Zc = X.copy(), [c.copy() for c in copies]
+        if poison:
+            for A in [Z] + Zc:
+                A[te] = 1e6
+            for A in Zc:
+                A[va] = -1e6     # copies of validation clips are not used either
+        Xtr, ytr = stack_augmented(Z, Zc, tr, y)
+        assert len(ytr) == len(tr) * (1 + n_copies)
+        fitted.append(fit_svm(Xtr, ytr, Z[va], y[va], 0) if fit_model == "svm"
+                      else fit_head(Xtr, ytr, Z[va], y[va], [0.1, 1.0]))
     (s1, c1), (s2, c2) = (f[:2] for f in fitted)
     assert np.array_equal(s1.mean_, s2.mean_)
     assert np.allclose(c1.predict_proba(s1.transform(X[va])), c2.predict_proba(s2.transform(X[va])))
+
+
+def test_stack_augmented_keeps_labels_aligned():
+    X = np.arange(10, dtype=float)[:, None]
+    copies = [X + 100, X + 200]
+    Xtr, ytr = stack_augmented(X, copies, [1, 3], np.arange(10) * 10)
+    assert Xtr[:, 0].tolist() == [1, 3, 101, 103, 201, 203]
+    assert ytr.tolist() == [10, 30, 10, 30, 10, 30]
 
 
 def test_deep_predictors_return_log_softmax():

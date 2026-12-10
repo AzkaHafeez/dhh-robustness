@@ -46,3 +46,9 @@ Each clip of each test fold is evaluated in 16 conditions.
 ## Training-time augmentation (condition b)
 
 Each training clip is convolved with a random simulated RIR with probability 0.5, then mixed with a random MUSAN segment with probability 0.8 at an SNR drawn uniformly from 0 to 20 dB. Validation audio stays clean. Clipping and overlap are never used in training, so they remain unseen corruption types for the augmented models.
+
+For the two feature-based models (M1 and M3) the same sampler writes three augmented copies of every clip once, offline, and the model is trained on the clean training clips plus the three copies of each. Only copies of training clips are used; validation and test clips stay clean and unaugmented. Both models train on identical copies, so their augmentation arms are directly comparable. M2 and M4 draw a fresh augmentation for every clip in every epoch.
+
+## Denoising front-end (condition c)
+
+Condition (c) keeps the clean-trained models and inserts a spectral-gating denoiser in front of them at test time: noisereduce 3.0.3 in non-stationary mode with the library's default settings (n_fft 1024, smoothing time constant 2 s, frequency mask smoothing 500 Hz, time mask smoothing 50 ms). The proposal does not fix these values, so the defaults are used unchanged and recorded. Every test clip, clean ones included, is denoised once and the same denoised audio is given to all four models. If the denoised clip exceeds full scale it is scaled down, as for the noisy mixtures. Nothing is retrained, and the temperature used for calibration is the clean model's.

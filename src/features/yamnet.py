@@ -3,6 +3,9 @@
     python -m src.features.yamnet --check                              # label sanity check (40 clips)
     python -m src.features.yamnet --clean                              # all 2000 clean clips
     python -m src.features.yamnet --folds 1-5 --kinds clean,noise      # the materialised test sets
+    python -m src.features.yamnet --folds 1-5 --kinds all --source denoised
+    python -m src.features.yamnet --augmented 3                        # offline augmented copies (M3 aug)
+    python -m src.features.yamnet --real-world                         # self-recorded clips
 """
 import argparse
 from functools import lru_cache
@@ -64,8 +67,10 @@ def main():
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--clean", action="store_true")
     ap.add_argument("--folds", nargs="+")
-    ap.add_argument("--kinds", default="clean,noise")
+    ap.add_argument("--kinds", default="clean,noise", help='comma list, or "all"')
     ap.add_argument("--source", default="corrupted", choices=["corrupted", "denoised"])
+    ap.add_argument("--augmented", type=int, metavar="K", help="the K offline augmented copies (condition b)")
+    ap.add_argument("--real-world", action="store_true", help="the self-recorded clips, plain and denoised")
     args = ap.parse_args()
     if args.check:
         check()
@@ -73,6 +78,18 @@ def main():
         wavs, _ = load_esc50()
         save_npy(results_dir() / "features" / "yamnet" / "clean.npy", embed(wavs))
         print("clean embeddings done", flush=True)
+    if args.augmented:
+        from ..corrupt.augment import load_copies
+        for c, wavs in enumerate(load_copies(args.augmented)):
+            path = results_dir() / "features" / "yamnet" / f"aug{c}.npy"
+            if not path.exists():
+                save_npy(path, embed(np.asarray(wavs, np.float32)))
+            print(f"augmented copy {c} embeddings done", flush=True)
+    if args.real_world:
+        from ..eval.run_grid import real_world_feature_path, real_world_audio
+        for source in ("corrupted", "denoised"):
+            save_npy(real_world_feature_path("yamnet", source), embed(real_world_audio(source)))
+            print(f"real-world embeddings ({source}) done", flush=True)
     for fold in parse_folds(args.folds) if args.folds else []:
         for kind, level in conditions(args.kinds.split(",")):
             path = feature_path("yamnet", args.source, fold, kind, level)

@@ -1,6 +1,6 @@
 """Generate the corrupted test sets once from the frozen manifests (A2.2).
 
-    python -m src.corrupt.materialize --folds 1-5 --kinds clean,noise
+    python -m src.corrupt.materialize --folds 1-5 --kinds all       # all 16 conditions (about 5 GB)
     python -m src.corrupt.materialize ... --save-reference   # on the reference machine
     python -m src.corrupt.materialize ... --verify           # anywhere else (e.g. Kaggle)
 
@@ -40,10 +40,14 @@ def materialize_one(fold, kind, level):
     return 1
 
 
-def stats(fold, kind, level):
-    x = np.load(out_path(fold, kind, level)).astype(np.float32)
-    return {"fold": fold, "kind": kind, "level": level, "mean_abs": float(np.abs(x).mean()),
-            "rms": float(np.sqrt(np.mean(np.square(x, dtype=np.float64)))), "max": float(np.abs(x).max())}
+def array_stats(x):
+    x = np.asarray(x, np.float32)
+    return {"mean_abs": float(np.abs(x).mean()), "rms": float(np.sqrt(np.mean(np.square(x, dtype=np.float64)))),
+            "max": float(np.abs(x).max())}
+
+
+def stats(fold, kind, level, source="corrupted"):
+    return {"fold": fold, "kind": kind, "level": level, **array_stats(np.load(out_path(fold, kind, level, source)))}
 
 
 def write_index(fold):
@@ -52,14 +56,27 @@ def write_index(fold):
                                       index=False, lineterminator="\n")
 
 
-def verify(table):
-    ref = pd.read_csv(REFERENCE, dtype={"level": str})
-    both = table.merge(ref, on=["fold", "kind", "level"], suffixes=("", "_ref"), how="left")
-    assert not both.rms_ref.isna().any(), "some conditions have no reference statistics"
+def verify(table, reference=REFERENCE, keys=("fold", "kind", "level")):
+    """Audio generated here matches the statistics saved on the reference machine (same code, same data)."""
+    keys = list(keys)
+    ref = pd.read_csv(reference, dtype={"level": str})
+    both = table.merge(ref, on=keys, suffixes=("", "_ref"), how="left")
+    assert not both.rms_ref.isna().any(), f"some files have no reference statistics in {reference.name}"
     for col in ("mean_abs", "rms", "max"):
         bad = both[~np.isclose(both[col], both[col + "_ref"], rtol=2e-3, atol=1e-4)]
         assert bad.empty, f"{col} differs from the reference:\n{bad}"
-    print(f"verified: {len(both)} files match {REFERENCE.name}")
+    print(f"verified: {len(both)} files match {reference.name}")
+
+
+def save_reference(table, reference, keys=("fold", "kind", "level")):
+    """Write (or extend) a reference-statistics file; rows for files not in `table` are kept."""
+    keys = list(keys)
+    if reference.exists():
+        old = pd.read_csv(reference, dtype={"level": str})
+        merged = old.merge(table[keys], on=keys, how="left", indicator=True)
+        table = pd.concat([old[(merged["_merge"] == "left_only").to_numpy()], table])
+    table.to_csv(reference, index=False, lineterminator="\n")
+    print("reference statistics ->", reference)
 
 
 def main():
@@ -84,8 +101,7 @@ def main():
         if args.verify:
             verify(table)
         if args.save_reference:
-            table.to_csv(REFERENCE, index=False, lineterminator="\n")
-            print("reference statistics ->", REFERENCE)
+            save_reference(table, REFERENCE)
 
 
 if __name__ == "__main__":

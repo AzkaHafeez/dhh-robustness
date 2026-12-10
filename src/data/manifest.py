@@ -7,9 +7,9 @@ KINDS = ["clean", "noise", "reverb", "clip", "overlap"]
 
 
 def conditions(kinds=None, cfg=None):
-    """[(kind, level), ...] for the requested corruption kinds."""
+    """[(kind, level), ...] for the requested corruption kinds ("all" or None: all 16 conditions)."""
     cfg = cfg or load_config()
-    kinds = kinds or KINDS
+    kinds = KINDS if not kinds or list(kinds) == ["all"] else kinds
     unknown = set(kinds) - set(KINDS)
     assert not unknown, f"unknown kinds: {unknown}"
     return [(k, level) for k in kinds for level in (["none"] if k == "clean" else cfg["grid"][k])]

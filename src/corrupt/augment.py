@@ -3,7 +3,8 @@
 Only noise_train.csv and rir_train.csv are ever read; DEMAND and measured RIRs are test-only.
 
     python -m src.corrupt.augment --hist           # results/figures/augment_snr_hist.png
-    python -m src.corrupt.augment --copies 3       # offline copies for M1 / M3 -> <data>/augmented/
+    python -m src.corrupt.augment --copies 3 --save-reference   # offline copies for M1 / M3 -> <data>/augmented/
+    python -m src.corrupt.augment --copies 3 --verify           # elsewhere (Kaggle): same copies?
 """
 import argparse
 
@@ -100,19 +101,40 @@ class WavDataset(torch.utils.data.Dataset):
         return torch.from_numpy(x), int(self.labels[j])
 
 
+REFERENCE = ROOT / "results" / "logs" / "augment_stats.csv"
+
+
+def copy_path(c, cfg=None):
+    return data_dir(cfg) / "augmented" / f"esc50_aug{c}.npy"
+
+
+def load_copies(k, cfg=None):
+    """[(2000, 80000) float16 array per copy], rows in esc50_index order."""
+    return [np.load(copy_path(c, cfg), mmap_mode="r") for c in range(k)]
+
+
 def write_copies(k, cfg):
-    """K augmented copies of every clip. Each fold trains only on its own training rows."""
+    """K augmented copies of every clip (offline arm for M1 and M3). A fold trains only on the copies of
+    its own training rows; validation stays clean. Existing copies are kept."""
     from ..data.esc50 import load_esc50
     wavs, meta = load_esc50()
-    out = data_dir(cfg) / "augmented"
     for c in range(k):
+        path = copy_path(c, cfg)
+        if path.exists():
+            print(f"copy {c} already there: {path}")
+            continue
         seed = cfg["seed"] + 100 + c
         augmenter = Augmenter(cfg, seed=seed)
         results = [augmenter(w, np.random.default_rng([seed, i])) for i, w in enumerate(wavs)]
-        save_npy(out / f"esc50_aug{c}.npy", np.stack([x for x, _ in results]).astype(np.float16))
+        save_npy(path, np.stack([x for x, _ in results]).astype(np.float16))
         pd.DataFrame([info for _, info in results]).assign(clip_id=meta.filename).to_csv(
-            out / f"esc50_aug{c}.csv", index=False, lineterminator="\n")
-        print(f"copy {c} -> {out / f'esc50_aug{c}.npy'}", flush=True)
+            path.with_suffix(".csv"), index=False, lineterminator="\n")
+        print(f"copy {c} -> {path}", flush=True)
+
+
+def copy_stats(k, cfg):
+    from .materialize import array_stats
+    return pd.DataFrame([{"copy": c, **array_stats(np.load(copy_path(c, cfg)))} for c in range(k)])
 
 
 def snr_histogram(cfg, n=2000):
@@ -143,12 +165,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--copies", type=int)
     ap.add_argument("--hist", action="store_true")
+    ap.add_argument("--verify", action="store_true", help="compare the copies with the reference statistics")
+    ap.add_argument("--save-reference", action="store_true")
     args = ap.parse_args()
     cfg = load_config()
     if args.hist:
         snr_histogram(cfg)
     if args.copies:
         write_copies(args.copies, cfg)
+        if args.verify or args.save_reference:
+            from .materialize import save_reference, verify
+            table = copy_stats(args.copies, cfg)
+            if args.verify:
+                verify(table, REFERENCE, keys=("copy",))
+            if args.save_reference:
+                save_reference(table, REFERENCE, keys=("copy",))
 
 
 if __name__ == "__main__":

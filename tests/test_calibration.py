@@ -39,3 +39,32 @@ def test_ece_by_hand():
     assert ece(probs, y) == pytest.approx(0.4)
     acc, conf, count = reliability_curve(probs, y)
     assert count.sum() == 4 and np.isnan(acc[0])
+
+
+def test_calibration_table_uses_validation_and_reuses_clean_T_for_denoise(tmp_path):
+    from src.eval.calibration import calibration_table
+    from src.eval.io import save_preds
+    z, y = synthetic(600, classes=50, seed=2)
+    over = log_softmax(z * 3.0, axis=1)
+    val, test = slice(0, 300), slice(300, 600)
+    for cond in ("clean", "aug"):
+        save_preds(tmp_path / "val" / f"m9_{cond}_f1.npz", np.exp(over[val]), y[val], np.arange(300), over[val])
+    for cond in ("clean", "aug", "denoise"):
+        save_preds(tmp_path / "preds" / f"m9_{cond}" / "fold1" / "noise_0.npz", np.exp(over[test]), y[test],
+                   np.arange(300), over[test])
+    table, temps = calibration_table(tmp_path / "preds", tmp_path / "val", critical=[0, 1], tau=0.5)
+    assert len(table) == 3 and set(table.cond) == {"clean", "aug", "denoise"}
+    assert (table["T"] > 2).all()                                   # over-confident -> T > 1
+    assert (table.ece_after < table.ece_before).all() and (table.nll_after < table.nll_before).all()
+    t = table.set_index("cond")["T"]
+    assert t["denoise"] == t["clean"]                               # same model, same validation set
+    assert len(temps) == 3
+
+
+def test_calibration_table_needs_validation_file(tmp_path):
+    from src.eval.calibration import calibration_table
+    from src.eval.io import save_preds
+    z, y = synthetic(50, classes=50)
+    save_preds(tmp_path / "preds" / "m9_aug" / "fold2" / "clean_none.npz", softmax(z, axis=1), y, np.arange(50))
+    with pytest.raises(SystemExit):
+        calibration_table(tmp_path / "preds", tmp_path / "val", critical=[0], tau=0.5)

@@ -35,3 +35,19 @@ def test_validation_files_never_contain_test_fold_clips():
     for path in files:
         fold = int(path.stem.rsplit("_f", 1)[1])
         assert not set(np.load(path)["clip_id"]) & folds[fold], path.name
+
+
+def test_augmented_copies_use_training_sources_only():
+    """Offline copies for M1/M3 (condition b): MUSAN/babble noise and simulated RIRs only, never DEMAND or measured."""
+    from src.utils import data_dir
+    files = sorted((data_dir() / "augmented").glob("esc50_aug*.csv"))
+    if not files:
+        pytest.skip("augmented copies not written")
+    noise_train, rir_train = set(pd.read_csv(M / "noise_train.csv").path), set(pd.read_csv(M / "rir_train.csv").path)
+    for f in files:
+        info = pd.read_csv(f)
+        assert len(info) == 2000
+        assert set(info.noise_path.dropna()) <= noise_train, f.name
+        assert set(info.rir_path.dropna()) <= rir_train, f.name
+        snr = info.snr_db.dropna()
+        assert snr.between(0, 20).all()

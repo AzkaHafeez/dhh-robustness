@@ -82,6 +82,49 @@ def clean_baselines(table):
     return out[order].reset_index()
 
 
+METRICS = ["accuracy", "macro_f1", "critical_recall", "false_alarm_rate", "top3_recall", "ece"]
+PAIRS = [(m, c) for m in ("m1", "m2", "m3", "m4") for c in ("clean", "aug", "denoise")]
+
+
+def completeness(table, pairs=PAIRS, folds=range(1, 6), n_metrics=len(METRICS)):
+    """-> (expected rows, missing (model, cond, fold, kind, level) cells, cells with a NaN value)."""
+    from ..data.manifest import conditions
+    want = {(m, c, f, k, v) for m, c in pairs for f in folds for k, v in conditions(["all"])}
+    t = table[[(m, c) in set(pairs) for m, c in zip(table.model, table.cond)]]
+    cells = t.groupby(["model", "cond", "fold", "kind", "level"]).value
+    have = {key for key, n in cells.count().items() if n == n_metrics}
+    nan = sorted(key for key, n in cells.apply(lambda v: v.isna().sum()).items() if n)
+    return len(want) * n_metrics, sorted(want - have), nan
+
+
+def condition_summary(table):
+    """Mean and SD over folds for every model x training condition x test condition."""
+    out = table.groupby(["model", "cond", "kind", "level", "metric"]).value.agg(["mean", "std"]).unstack("metric")
+    out.columns = [f"{metric}_{stat}" for stat, metric in out.columns]
+    cols = [f"{m}_{s}" for m in METRICS for s in ("mean", "std") if f"{m}_{s}" in out.columns]
+    return out[cols].reset_index()
+
+
+def sanity(table, metrics_dir):
+    """Week 3 sanity checks on clean test input: aug vs clean training, denoiser vs none (plus validation)."""
+    t = table[(table.kind == "clean") & (table.metric == "accuracy")]
+    acc = t.groupby(["model", "cond"]).value.mean().unstack("cond")
+    rows = []
+    for model in acc.index:
+        row = {"model": model}
+        for cond in ("clean", "aug", "denoise"):
+            row[f"test_{cond}"] = acc.loc[model].get(cond, float("nan"))
+        for cond in ("clean", "aug"):
+            f = metrics_dir / f"{model}_{cond}.csv"
+            row[f"val_{cond}"] = pd.read_csv(f).val_accuracy.mean() if f.exists() else float("nan")
+        row["aug_minus_clean_test"] = row["test_aug"] - row["test_clean"]
+        row["aug_minus_clean_val"] = row["val_aug"] - row["val_clean"]
+        row["denoise_minus_clean_test"] = row["test_denoise"] - row["test_clean"]
+        row["aug_within_3_points"] = abs(row["aug_minus_clean_test"]) <= 0.03
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def main():
     cfg = load_config()
     critical = critical_ids(load_meta(), cfg)
@@ -93,9 +136,21 @@ def main():
     base = clean_baselines(table)
     base.to_csv(results_dir() / "tables" / "clean_baselines.csv", index=False, lineterminator="\n",
                 float_format="%.4f")
+    condition_summary(table).to_csv(results_dir() / "tables" / "condition_summary.csv", index=False,
+                                    lineterminator="\n", float_format="%.4f")
+    checks = sanity(table, results_dir() / "metrics")
+    checks.to_csv(results_dir() / "tables" / "sanity_week3.csv", index=False, lineterminator="\n",
+                  float_format="%.4f")
     print(f"all_metrics.csv: {len(table)} rows")
     print(base[["model", "n_folds", "accuracy_mean", "accuracy_std", "critical_recall_mean",
                 "false_alarm_rate_mean"]].to_string(index=False))
+    print("\nsanity (clean test input, mean accuracy over folds):")
+    print(checks.round(4).to_string(index=False))
+    expected, missing, nan = completeness(table)
+    print(f"\ncompleteness: {expected - len(missing) * len(METRICS)}/{expected} metric rows for the 12 pairs; "
+          f"{len(missing)} cells missing, {len(nan)} with NaN")
+    for cell in (missing + nan)[:10]:
+        print("  ", cell)
 
 
 if __name__ == "__main__":
