@@ -2,7 +2,11 @@
 
     python -m src.train.train_cnn --overfit32          # debug check
     python -m src.train.train_cnn --folds 1-5
-    python -m src.train.train_cnn --folds 1-5 --cond aug
+    python -m src.train.train_cnn --folds 1-5 --cond aug --epochs 120
+    python -m src.train.train_cnn --folds 1-5 --cond clean120 --epochs 120   # Week 4 control: clean audio, 120 epochs
+
+`clean120` is the M2 schedule control (decisions.md, Week 4): clean audio with the 120-epoch schedule of the
+augmented run, so the augmentation gain can be separated from the longer schedule. It is not one of the 12 pairs.
 """
 import argparse
 
@@ -68,13 +72,15 @@ def main():
     hp = dict(cfg["cnn"])
     ap = argparse.ArgumentParser()
     ap.add_argument("--folds", nargs="+", default=["1"])
-    ap.add_argument("--cond", default="clean", choices=["clean", "aug"])
+    ap.add_argument("--cond", default="clean", choices=["clean", "aug", "clean120"])
     ap.add_argument("--epochs", type=int, default=hp["epochs"])
     ap.add_argument("--workers", type=int, default=0)
     ap.add_argument("--limit", type=int, help="smoke test: use only this many clips per split")
     ap.add_argument("--overfit32", action="store_true")
     args = ap.parse_args()
     hp["epochs"] = args.epochs
+    if args.cond == "clean120" and args.epochs != 120:
+        raise SystemExit("--cond clean120 is the 120-epoch control: pass --epochs 120")
     wavs, meta = load_esc50()
     critical = critical_ids(meta, cfg)
 

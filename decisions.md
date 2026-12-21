@@ -13,7 +13,7 @@ Roadmap defaults adopted unless noted.
 | D7 | Statistics | McNemar on pooled per-clip predictions with Holm correction (main); Wilcoxon over folds with the n=5 caveat |
 | D8 | Sample rate | 16 kHz mono everywhere; PANNs Cnn14_16k |
 | D9 | Real-world clips | ESC-50 classes only (plus non-ESC distractors for false alarms), owner Azka. **Changed 22 Dec 2026:** openly licensed third-party recordings (Freesound via FSD50K, licences in `real_world/SOURCES.csv`), not self-recorded, so they are in-the-wild clips from other people's microphones and rooms, not our campus rooms |
-| D10 | Deadline / report format | **OPEN** - confirm with instructor |
+| D10 | Deadline / report format | Report as a Word document (`report/report.docx`, built from `report/sections/`), slides as `report/slides/final.pptx`. **Deadline still to be confirmed with the instructor**; the plan assumes Sun 3 Jan 2027 |
 
 ## Implementation choices
 - Signal RMS for SNR and overlap is measured on non-silent frames (within -40 dB of the loudest frame).
@@ -95,3 +95,30 @@ All Week 3 milestone boxes were ticked, so the roadmap's gate allowed T13, but i
 
 ## Real-world check (38 third-party clips, 60 prediction files)
 Results are in `results/tables/real_world.csv`. M4 > M3 > M2 > M1 as on ESC-50 (clean accuracy 0.897 / 0.764 / 0.661 / 0.315); the denoiser is the worst arm for every model; augmentation shows no consistent gain (M2 and M4 slightly lower, M1 and M3 slightly higher, all within a clip or two). One clip is worth 3.0 points of accuracy, 3.6 of critical recall and 10 of false-alarm rate. Missed by all clean-trained models: crying_baby_01 and rain_01. Only false alarms: doorbell_02 (M4, M2) and occasionally doorbell_01 and music_01. No clip was dropped or relabelled after seeing results.
+
+## Week 4 (planned 22 Dec 2026, before any Week 4 number was computed)
+Week 3 results (above) were already known when this was written. The comparison family is the one the roadmap
+listed on 6 Dec (p. 21), fixed here before `stats.py` existed, so it is not chosen from the results.
+
+- **Statistics (D7).** Exact McNemar test (binomial on the discordant clips) on the 2,000 clips pooled over the five
+  test folds, paired by `clip_id`; Holm correction over one family of 28 planned comparisons:
+  - within each model, (a) clean vs (b) augmentation and (a) clean vs (c) denoiser, on DEMAND noise at 0 and -5 dB
+    (4 models x 2 x 2 = 16);
+  - across models under (a), all 6 model pairs on clean test input and on 0 dB noise (12).
+  Wilcoxon signed-rank over the 5 fold accuracies is reported next to each, with the caveat that with n = 5 the
+  smallest possible two-sided p is 0.0625. No other comparison is tested; anything else in the report is descriptive.
+- **AUC vs SNR.** Trapezoidal area under accuracy (and critical recall) over SNR = -5, 0, 5, 10, 20 dB, divided by
+  25 dB, per (model, condition, fold); mean +- SD over folds. Clean input is not part of the curve.
+- **False alarms.** At tau = 0.5 (D2), before and after temperature scaling. tau sweep 0.3-0.9 in steps of 0.1 on
+  clean input and on 0 dB noise. Added measure (not in the proposal): alert recall = share of critical clips for
+  which the alert fires for the correct class (top-1 is the true critical class with probability >= tau).
+- **Latency (O3).** One CPU thread, batch 1, 10 warm-up runs, then 100 timed fold-1 clean test clips; median and
+  IQR per clip in ms, feature extraction included; the denoiser timed on its own. M3 runs in a separate
+  TensorFlow venv on the same machine (TensorFlow is not in the main environment).
+- **M2 schedule control (`m2_clean120`).** The M2 augmented arm was trained for 120 epochs and the clean arm for 60
+  (see above). A control run trains M2 on clean audio with the 120-epoch cosine schedule (everything else
+  unchanged), evaluated on all 16 test conditions. It is an ablation: the 12 pairs, their numbers and the Holm family
+  above do not change. Its comparisons (m2_clean120 vs m2_aug and vs m2_clean, on clean input, 0 and -5 dB; 6 tests)
+  form a separate Holm family. The result is reported whichever way it goes.
+- **Freeze.** Once the control run, statistics, latency and figures are in, the results are tagged `v1.0-results`.
+  After that a bug is fixed only if it changes a headline number, and the fix is noted in the report.

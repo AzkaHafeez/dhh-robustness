@@ -18,7 +18,8 @@ from ..utils import data_dir, parse_folds, results_dir
 from .io import save_npy, save_preds
 
 # condition -> (which checkpoint, which test audio)
-CONDS = {"clean": ("clean", "corrupted"), "aug": ("aug", "corrupted"), "denoise": ("clean", "denoised")}
+CONDS = {"clean": ("clean", "corrupted"), "aug": ("aug", "corrupted"), "denoise": ("clean", "denoised"),
+         "clean120": ("clean120", "corrupted")}   # M2 schedule control (Week 4), not one of the 12 pairs
 MODELS = {"m1": ".joblib", "m2": ".pt", "m3": ".joblib", "m4": ".pt", "m4frozen": ".joblib"}
 
 
