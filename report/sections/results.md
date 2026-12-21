@@ -66,7 +66,7 @@ Findings: _to write._
 
 ## Real-world check
 
-`results/tables/real_world.csv`: about 25 self-recorded clips, every pair, mean over the five fold models.
+`results/tables/real_world.csv`: 38 openly licensed third-party clips (not self-recorded), every pair, mean over the five fold models.
 A sanity check, not a statistical result.
 
 ## Latency

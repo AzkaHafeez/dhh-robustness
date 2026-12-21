@@ -5,7 +5,7 @@ Every materialised test set is denoised once and shared by all four models; noth
     python -m src.denoise.spectral_gate --folds 1-5 --kinds all --save-reference   # reference machine
     python -m src.denoise.spectral_gate --folds 1-5 --kinds all --verify           # anywhere else (Kaggle)
     python -m src.denoise.spectral_gate --listen       # 5 denoised alarms + before/after figure
-    python -m src.denoise.spectral_gate --real-world   # the self-recorded clips
+    python -m src.denoise.spectral_gate --real-world   # the openly licensed third-party clips
 
 Writes <data>/denoised/fold{k}/{kind}_{level}.npy: (400, 80000) float16 in manifest order.
 """

@@ -12,7 +12,7 @@ Roadmap defaults adopted unless noted.
 | D6 | Overlap scoring | Interferer from the same test fold, different class. Top-1 accuracy (primary), top-3 recall (secondary) |
 | D7 | Statistics | McNemar on pooled per-clip predictions with Holm correction (main); Wilcoxon over folds with the n=5 caveat |
 | D8 | Sample rate | 16 kHz mono everywhere; PANNs Cnn14_16k |
-| D9 | Real-world clips | ESC-50 classes only; owner Azka, recorded together |
+| D9 | Real-world clips | ESC-50 classes only (plus non-ESC distractors for false alarms), owner Azka. **Changed 22 Dec 2026:** openly licensed third-party recordings (Freesound via FSD50K, licences in `real_world/SOURCES.csv`), not self-recorded, so they are in-the-wild clips from other people's microphones and rooms, not our campus rooms |
 | D10 | Deadline / report format | **OPEN** - confirm with instructor |
 
 ## Implementation choices
@@ -89,3 +89,9 @@ Mean accuracy over 5 folds.
 - **Critical classes under noise (clean training):** M1 glass breaking falls to 0 recall at any noise level. M4 keeps critical recall 0.81 at 0 dB; M2 and M3 fall to 0.42 and 0.48. Critical recall is helped most by augmentation (M2 0 dB: 0.42→0.58).
 - **Calibration:** temperatures are below 1 for M1, M3 and M4 (T 0.61-0.73 clean-trained), i.e. the models are under-confident on clean validation. On clean test input scaling lowers ECE for M1 (0.191→0.074), M3 (0.108→0.051) and the aug models, but on noisy test input (0 dB) ECE after scaling is *worse* than before for M1, M3 and M4 clean (e.g. M3 0.113→0.162, M4 0.054→0.074): a temperature fitted on clean validation does not transfer under distribution shift. The denoise condition is the worst calibrated (ECE 0.10-0.36).
 - Mixed code versions reported by `check_preds` for the clean pairs are the Week 2 files (319b292, fd803e0, d63b4b6) next to the Week 3 additions (95c51b3). Model and prediction code did not change between them.
+
+## T13 (FSD50K extra sounds): dropped (22 Dec 2026)
+All Week 3 milestone boxes were ticked, so the roadmap's gate allowed T13, but it is optional and first in the cut-scope order. Decision: drop it and spend the time on the report. The real-world check already includes FSD50K doorbell clips as false-alarm distractors.
+
+## Real-world check (38 third-party clips, 60 prediction files)
+Results are in `results/tables/real_world.csv`. M4 > M3 > M2 > M1 as on ESC-50 (clean accuracy 0.897 / 0.764 / 0.661 / 0.315); the denoiser is the worst arm for every model; augmentation shows no consistent gain (M2 and M4 slightly lower, M1 and M3 slightly higher, all within a clip or two). One clip is worth 3.0 points of accuracy, 3.6 of critical recall and 10 of false-alarm rate. Missed by all clean-trained models: crying_baby_01 and rain_01. Only false alarms: doorbell_02 (M4, M2) and occasionally doorbell_01 and music_01. No clip was dropped or relabelled after seeing results.

@@ -5,7 +5,7 @@
     python -m src.features.yamnet --folds 1-5 --kinds clean,noise      # the materialised test sets
     python -m src.features.yamnet --folds 1-5 --kinds all --source denoised
     python -m src.features.yamnet --augmented 3                        # offline augmented copies (M3 aug)
-    python -m src.features.yamnet --real-world                         # self-recorded clips
+    python -m src.features.yamnet --real-world                         # third-party real-world clips
 """
 import argparse
 from functools import lru_cache
@@ -70,7 +70,7 @@ def main():
     ap.add_argument("--kinds", default="clean,noise", help='comma list, or "all"')
     ap.add_argument("--source", default="corrupted", choices=["corrupted", "denoised"])
     ap.add_argument("--augmented", type=int, metavar="K", help="the K offline augmented copies (condition b)")
-    ap.add_argument("--real-world", action="store_true", help="the self-recorded clips, plain and denoised")
+    ap.add_argument("--real-world", action="store_true", help="the openly licensed third-party clips, plain and denoised")
     args = ap.parse_args()
     if args.check:
         check()

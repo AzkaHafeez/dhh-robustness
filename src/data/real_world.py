@@ -1,4 +1,4 @@
-"""Self-recorded real-world clips (D9): wav files + labels.csv -> one 16 kHz array like the test sets.
+"""Openly licensed third-party real-world clips (D9): wav files + labels.csv -> one 16 kHz array like the test sets.
 
     python -m src.data.real_world
 
@@ -37,7 +37,7 @@ def prepare(clips_dir=CLIPS, labels_path=LABELS, cfg=None):
     labels = pd.read_csv(labels_path, dtype=str).fillna("")
     assert list(labels.columns[:len(COLUMNS)]) == COLUMNS, f"labels.csv columns must start with {COLUMNS}"
     if labels.empty:
-        raise SystemExit(f"{labels_path} has no rows yet: record clips into {clips_dir} and label them")
+        raise SystemExit(f"{labels_path} has no rows yet: add clips to {clips_dir} and label them")
     missing = [f for f in labels.file if not (clips_dir / f).is_file()]
     assert not missing, f"listed in labels.csv but not in {clips_dir}: {missing}"
     unlabelled = sorted({p.name for p in clips_dir.glob("*.wav")} - set(labels.file))

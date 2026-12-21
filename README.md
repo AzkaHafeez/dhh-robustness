@@ -70,7 +70,7 @@ On Kaggle, add `--verify` to `materialize`, `spectral_gate` and `augment --copie
 regenerated audio matches the reference statistics in `results/logs/`.
 
 ### Real-world check
-Record clips into `real_world/clips/` and describe each in `real_world/labels.csv`
+The clips in `real_world/clips/` are openly licensed third-party recordings (Freesound via FSD50K, not self-recorded; provenance and licences in `real_world/SOURCES.csv`). Each is described in `real_world/labels.csv`
 (`file,category,room,noise,notes`; `category` is an ESC-50 class name, anything else counts only as a
 possible false alarm). Then:
 ```

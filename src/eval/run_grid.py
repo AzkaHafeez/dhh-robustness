@@ -4,7 +4,7 @@
     python -m src.eval.run_grid --models m1 --conds aug denoise --kinds all
     python -m src.eval.run_grid --models m1 m2 m3 m4 --conds clean aug denoise --real-world
 
-Writes results/preds/{model}_{cond}/fold{k}/{kind}_{level}.npz (and real_world.npz for the self-recorded
+Writes results/preds/{model}_{cond}/fold{k}/{kind}_{level}.npz (and real_world.npz for the third-party
 clips). This is the only writer of test predictions.
 """
 import argparse
@@ -66,7 +66,7 @@ def predict_condition(predictor, source, fold, kind, level):
 
 
 def real_world_audio(source="corrupted"):
-    """The self-recorded clips (src.data.real_world), plain or denoised: (N, 80000) float32."""
+    """The third-party real-world clips (src.data.real_world), plain or denoised: (N, 80000) float32."""
     path = data_dir() / "real_world" / ("clips.npy" if source == "corrupted" else "clips_denoised.npy")
     if not path.exists():
         raise SystemExit(f"missing {path}\nrun: python -m src.data.real_world (and src.denoise.spectral_gate "
@@ -84,7 +84,7 @@ def real_world_feature_path(key, source):
 
 
 def run_real_world(models, cond, folds, overwrite=False, device="cpu", loader=load_predictor):
-    """Each fold's checkpoint on the self-recorded clips (label -1 = not an ESC-50 class)."""
+    """Each fold's checkpoint on the openly licensed third-party clips (label -1 = not an ESC-50 class)."""
     index, source = real_world_index(), CONDS[cond][1]
     made = skipped = 0
     for model in models:
@@ -136,7 +136,7 @@ def main():
     ap.add_argument("--conds", "--cond", nargs="+", default=["clean"], choices=list(CONDS))
     ap.add_argument("--folds", nargs="+", default=["1-5"])
     ap.add_argument("--kinds", default="clean,noise", help='comma list, or "all" for the 16 test conditions')
-    ap.add_argument("--real-world", action="store_true", help="the self-recorded clips instead of the grid")
+    ap.add_argument("--real-world", action="store_true", help="the openly licensed third-party clips instead of the grid")
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--device", help="default: cuda if available")
     args = ap.parse_args()

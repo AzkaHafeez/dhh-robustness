@@ -1,4 +1,4 @@
-"""Real-world check (A3.3): the 12 pairs on the self-recorded clips, reported apart from ESC-50.
+"""Real-world check (A3.3): the 12 pairs on the openly licensed third-party clips, reported apart from ESC-50.
 
     python -m src.eval.real_world        # -> results/tables/real_world.csv
 
