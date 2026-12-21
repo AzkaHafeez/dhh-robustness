@@ -1,0 +1,458 @@
+[{"stream_name":"stderr","time":9.0768765,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.076940632,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.076946188,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.076949496,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.833172888,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.833209318,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.833215021000001,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.8332194,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":11.465638852,"data":"$ git clone -q https://github.com/AzkaHafeez/dhh-robustness.git\n"}
+,{"stream_name":"stdout","time":12.557726797,"data":"$ git checkout -q v0.3-week3\n"}
+,{"stream_name":"stdout","time":12.610185547,"data":"$ pip install -q torchlibrosa==0.1.0 scikit-learn==1.7.2 noisereduce==3.0.3\n"}
+,{"stream_name":"stdout","time":21.410478254,"data":"$ python -m src.data.check_data\n"}
+,{"stream_name":"stdout","time":54.287186053,"data":"all data checks passed\n"}
+,{"stream_name":"stdout","time":54.287239709,"data":"  noise_train: 1890\n"}
+,{"stream_name":"stdout","time":54.287245761,"data":"  noise_test: 9\n"}
+,{"stream_name":"stdout","time":54.287249492,"data":"  rir_train: 3000\n"}
+,{"stream_name":"stdout","time":54.287257838,"data":"  rir_test: 243\n"}
+,{"stream_name":"stdout","time":54.287261291,"data":"  noise_train by type: {'noise': 930, 'music': 660, 'babble': 300}\n"}
+,{"stream_name":"stdout","time":54.287264723,"data":"  rir_test by bin: {'medium': 109, 'long': 103, 'short': 31}\n"}
+,{"stream_name":"stdout","time":54.491182322,"data":"all data checks passed\n"}
+,{"stream_name":"stdout","time":54.491215238,"data":"  noise_train: 1890\n"}
+,{"stream_name":"stdout","time":54.491221323,"data":"  noise_test: 9\n"}
+,{"stream_name":"stdout","time":54.491226398,"data":"  rir_train: 3000\n"}
+,{"stream_name":"stdout","time":54.491231069,"data":"  rir_test: 243\n"}
+,{"stream_name":"stdout","time":54.491236095,"data":"  noise_train by type: {'noise': 930, 'music': 660, 'babble': 300}\n"}
+,{"stream_name":"stdout","time":54.491240884,"data":"  rir_test by bin: {'medium': 109, 'long': 103, 'short': 31}\n"}
+,{"stream_name":"stdout","time":54.599647337,"data":"$ python -m src.corrupt.materialize --folds 1-5 --kinds all --verify\n"}
+,{"stream_name":"stdout","time":196.327959717,"data":"80 files written, 0 already there -\u003e /tmp/dhh-data/corrupted\n"}
+,{"stream_name":"stdout","time":196.3280734,"data":"verified: 80 files match materialize_stats.csv\n"}
+,{"stream_name":"stdout","time":196.532737636,"data":"80 files written, 0 already there -\u003e /tmp/dhh-data/corrupted\n"}
+,{"stream_name":"stdout","time":196.53276859,"data":"verified: 80 files match materialize_stats.csv\n"}
+,{"stream_name":"stdout","time":196.65201971,"data":"$ python -m src.denoise.spectral_gate --folds 1-5 --kinds all --verify --jobs 4\n"}
+,{"stream_name":"stdout","time":201.728369048,"data":"denoiser settings: {'noisereduce': '3.0.3', 'stationary': False, 'y_noise': None, 'prop_decrease': 1.0, 'time_constant_s': 2.0, 'freq_mask_smooth_hz': 500, 'time_mask_smooth_ms': 50, 'thresh_n_mult_nonstationary': 2, 'sigmoid_slope_nonstationary': 10, 'n_std_thresh_stationary': 1.5, 'tmp_folder': None, 'chunk_size': 600000, 'padding': 30000, 'n_fft': 1024, 'win_length': None, 'hop_length': None, 'clip_noise_stationary': True, 'use_tqdm': False, 'n_jobs': 1, 'use_torch': False, 'device': 'cuda'}\n"}
+,{"stream_name":"stderr","time":201.756768418,"data":"[Parallel(n_jobs=4)]: Using backend LokyBackend with 4 concurrent workers.\n"}
+,{"stream_name":"stdout","time":201.934029052,"data":"denoiser settings: {'noisereduce': '3.0.3', 'stationary': False, 'y_noise': None, 'prop_decrease': 1.0, 'time_constant_s': 2.0, 'freq_mask_smooth_hz': 500, 'time_mask_smooth_ms': 50, 'thresh_n_mult_nonstationary': 2, 'sigmoid_slope_nonstationary': 10, 'n_std_thresh_stationary': 1.5, 'tmp_folder': None, 'chunk_size': 600000, 'padding': 30000, 'n_fft': 1024, 'win_length': None, 'hop_length': None, 'clip_noise_stationary': True, 'use_tqdm': False, 'n_jobs': 1, 'use_torch': False, 'device': 'cuda'}\n"}
+,{"stream_name":"stderr","time":201.961889053,"data":"[Parallel(n_jobs=4)]: Using backend LokyBackend with 4 concurrent workers.\n"}
+,{"stream_name":"stderr","time":201.961946117,"data":"\n"}
+,{"stream_name":"stderr","time":201.966203594,"data":"[Parallel(n_jobs=4)]: Using backend LokyBackend with 4 concurrent workers.\n"}
+,{"stream_name":"stderr","time":342.474119604,"data":"[Parallel(n_jobs=4)]: Done  10 tasks      | elapsed:  2.3min\n"}
+,{"stream_name":"stderr","time":342.693352245,"data":"[Parallel(n_jobs=4)]: Done  10 tasks      | elapsed:  2.3min\n"}
+,{"stream_name":"stderr","time":342.693387945,"data":"\n"}
+,{"stream_name":"stderr","time":342.694220218,"data":"[Parallel(n_jobs=4)]: Done  10 tasks      | elapsed:  2.3min\n"}
+,{"stream_name":"stderr","time":877.202444146,"data":"[Parallel(n_jobs=4)]: Done  64 tasks      | elapsed: 11.3min\n"}
+,{"stream_name":"stderr","time":877.416531227,"data":"[Parallel(n_jobs=4)]: Done  64 tasks      | elapsed: 11.3min\n"}
+,{"stream_name":"stderr","time":877.416578122,"data":"\n"}
+,{"stream_name":"stderr","time":877.416842732,"data":"[Parallel(n_jobs=4)]: Done  64 tasks      | elapsed: 11.3min\n"}
+,{"stream_name":"stderr","time":1043.970791314,"data":"[Parallel(n_jobs=4)]: Done  80 out of  80 | elapsed: 14.0min finished\n"}
+,{"stream_name":"stderr","time":1044.176961494,"data":"[Parallel(n_jobs=4)]: Done  80 out of  80 | elapsed: 14.0min finished\n"}
+,{"stream_name":"stderr","time":1044.177062658,"data":"\n"}
+,{"stream_name":"stderr","time":1044.177076377,"data":"[Parallel(n_jobs=4)]: Done  80 out of  80 | elapsed: 14.0min finished\n"}
+,{"stream_name":"stdout","time":1058.708105922,"data":"80 files written, 0 already there -\u003e /tmp/dhh-data/denoised\n"}
+,{"stream_name":"stdout","time":1058.708159386,"data":"verified: 80 files match denoise_stats.csv\n"}
+,{"stream_name":"stdout","time":1058.91163728,"data":"80 files written, 0 already there -\u003e /tmp/dhh-data/denoised\n"}
+,{"stream_name":"stdout","time":1058.911681217,"data":"verified: 80 files match denoise_stats.csv\n"}
+,{"stream_name":"stdout","time":1059.626351334,"data":"$ python -m src.corrupt.augment --copies 3 --verify\n"}
+,{"stream_name":"stdout","time":1290.033372168,"data":"copy 0 -\u003e /tmp/dhh-data/augmented/esc50_aug0.npy\n"}
+,{"stream_name":"stdout","time":1290.242536252,"data":"copy 0 -\u003e /tmp/dhh-data/augmented/esc50_aug0.npy\n"}
+,{"stream_name":"stdout","time":1437.64647528,"data":"copy 1 -\u003e /tmp/dhh-data/augmented/esc50_aug1.npy\n"}
+,{"stream_name":"stdout","time":1437.852082719,"data":"copy 1 -\u003e /tmp/dhh-data/augmented/esc50_aug1.npy\n"}
+,{"stream_name":"stdout","time":1543.41282895,"data":"copy 2 -\u003e /tmp/dhh-data/augmented/esc50_aug2.npy\n"}
+,{"stream_name":"stdout","time":1543.62223212,"data":"copy 2 -\u003e /tmp/dhh-data/augmented/esc50_aug2.npy\n"}
+,{"stream_name":"stdout","time":1548.061228462,"data":"verified: 3 files match augment_stats.csv\n"}
+,{"stream_name":"stdout","time":1548.265054979,"data":"verified: 3 files match augment_stats.csv\n"}
+,{"stream_name":"stdout","time":1549.153024236,"data":"$ python -m src.features.yamnet --check\n"}
+,{"stream_name":"stderr","time":1552.964394844,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":1552.964441553,"data":"I0000 00:00:1796933982.926960     156 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":1553.167863005,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":1553.16790294,"data":"I0000 00:00:1796933982.926960     156 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":1553.167910489,"data":"\n"}
+,{"stream_name":"stderr","time":1553.167915324,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":1553.167920367,"data":"I0000 00:00:1796933982.926960     156 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":1571.743079281,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":1571.743126112,"data":"I0000 00:00:1796934001.707132     156 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":1571.946761058,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":1571.946799023,"data":"I0000 00:00:1796934001.707132     156 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":1571.946805438,"data":"\n"}
+,{"stream_name":"stderr","time":1571.94681133,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":1571.94681676,"data":"I0000 00:00:1796934001.707132     156 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":1576.605888916,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow_hub/__init__.py:61: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools\u003c81.\n"}
+,{"stream_name":"stderr","time":1576.605940157,"data":"  from pkg_resources import parse_version\n"}
+,{"stream_name":"stderr","time":1576.810047223,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow_hub/__init__.py:61: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools\u003c81.\n"}
+,{"stream_name":"stderr","time":1576.810094014,"data":"  from pkg_resources import parse_version\n"}
+,{"stream_name":"stderr","time":1576.810099757,"data":"\n"}
+,{"stream_name":"stderr","time":1576.810121107,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow_hub/__init__.py:61: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools\u003c81.\n"}
+,{"stream_name":"stderr","time":1576.810157953,"data":"  from pkg_resources import parse_version\n"}
+,{"stream_name":"stderr","time":1580.275963039,"data":"E0000 00:00:1796934010.239952     156 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"}
+,{"stream_name":"stderr","time":1580.483244655,"data":"E0000 00:00:1796934010.239952     156 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"}
+,{"stream_name":"stderr","time":1580.483283727,"data":"\n"}
+,{"stream_name":"stderr","time":1580.483288296,"data":"E0000 00:00:1796934010.239952     156 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"}
+,{"stream_name":"stdout","time":1586.85714902,"data":"ok   siren        8/8 clips with a matching top-5 label\n"}
+,{"stream_name":"stdout","time":1586.857192638,"data":"ok   dog          8/8 clips with a matching top-5 label\n"}
+,{"stream_name":"stdout","time":1586.8571991,"data":"ok   clock_alarm  8/8 clips with a matching top-5 label\n"}
+,{"stream_name":"stdout","time":1586.857203437,"data":"     miss 1-26177-A-43.wav: Silence, Speech, Inside, public space, Crowd, Inside, large room or hall\n"}
+,{"stream_name":"stdout","time":1586.857207922,"data":"ok   car_horn     7/8 clips with a matching top-5 label\n"}
+,{"stream_name":"stdout","time":1586.857211839,"data":"     miss 1-187207-A-20.wav: Speech, Animal, Chicken, rooster, Livestock, farm animals, working animals, Fowl\n"}
+,{"stream_name":"stdout","time":1586.857216036,"data":"ok   crying_baby  7/8 clips with a matching top-5 label\n"}
+,{"stream_name":"stdout","time":1586.857220294,"data":"YAMNet PASS\n"}
+,{"stream_name":"stdout","time":1587.062011106,"data":"ok   siren        8/8 clips with a matching top-5 label\n"}
+,{"stream_name":"stdout","time":1587.062054586,"data":"ok   dog          8/8 clips with a matching top-5 label\n"}
+,{"stream_name":"stdout","time":1587.062071462,"data":"ok   clock_alarm  8/8 clips with a matching top-5 label\n"}
+,{"stream_name":"stdout","time":1587.062078427,"data":"     miss 1-26177-A-43.wav: Silence, Speech, Inside, public space, Crowd, Inside, large room or hall\n"}
+,{"stream_name":"stdout","time":1587.062083102,"data":"ok   car_horn     7/8 clips with a matching top-5 label\n"}
+,{"stream_name":"stdout","time":1587.062087646,"data":"     miss 1-187207-A-20.wav: Speech, Animal, Chicken, rooster, Livestock, farm animals, working animals, Fowl\n"}
+,{"stream_name":"stdout","time":1587.06209217,"data":"ok   crying_baby  7/8 clips with a matching top-5 label\n"}
+,{"stream_name":"stdout","time":1587.062096925,"data":"YAMNet PASS\n"}
+,{"stream_name":"stdout","time":1589.370813233,"data":"$ python -m src.features.yamnet --folds 1-5 --kinds reverb,clip,overlap\n"}
+,{"stream_name":"stderr","time":1591.460918708,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":1591.460955395,"data":"I0000 00:00:1796934021.424960     183 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":1591.66417439,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":1591.664210586,"data":"I0000 00:00:1796934021.424960     183 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":1591.664216619,"data":"\n"}
+,{"stream_name":"stderr","time":1591.66422061,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":1591.664224902,"data":"I0000 00:00:1796934021.424960     183 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":1594.689329562,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":1594.689370317,"data":"I0000 00:00:1796934024.653284     183 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":1594.892554032,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":1594.892589039,"data":"I0000 00:00:1796934024.653284     183 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":1594.892595025,"data":"\n"}
+,{"stream_name":"stderr","time":1594.892599642,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":1594.892604426,"data":"I0000 00:00:1796934024.653284     183 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":1596.211399465,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow_hub/__init__.py:61: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools\u003c81.\n"}
+,{"stream_name":"stderr","time":1596.211436302,"data":"  from pkg_resources import parse_version\n"}
+,{"stream_name":"stderr","time":1596.414542185,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow_hub/__init__.py:61: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools\u003c81.\n"}
+,{"stream_name":"stderr","time":1596.414577958,"data":"  from pkg_resources import parse_version\n"}
+,{"stream_name":"stderr","time":1596.414584762,"data":"\n"}
+,{"stream_name":"stderr","time":1596.414589216,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow_hub/__init__.py:61: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools\u003c81.\n"}
+,{"stream_name":"stderr","time":1596.414594235,"data":"  from pkg_resources import parse_version\n"}
+,{"stream_name":"stderr","time":1596.960653531,"data":"E0000 00:00:1796934026.924827     183 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"}
+,{"stream_name":"stderr","time":1597.163601078,"data":"E0000 00:00:1796934026.924827     183 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"}
+,{"stream_name":"stderr","time":1597.163639812,"data":"\n"}
+,{"stream_name":"stderr","time":1597.163645536,"data":"E0000 00:00:1796934026.924827     183 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"}
+,{"stream_name":"stdout","time":1615.137217928,"data":"fold1 reverb_short\n"}
+,{"stream_name":"stdout","time":1615.341764866,"data":"fold1 reverb_short\n"}
+,{"stream_name":"stdout","time":1628.989814393,"data":"fold1 reverb_medium\n"}
+,{"stream_name":"stdout","time":1629.199216133,"data":"fold1 reverb_medium\n"}
+,{"stream_name":"stdout","time":1643.029725091,"data":"fold1 reverb_long\n"}
+,{"stream_name":"stdout","time":1643.234832,"data":"fold1 reverb_long\n"}
+,{"stream_name":"stdout","time":1657.12952992,"data":"fold1 clip_0.5\n"}
+,{"stream_name":"stdout","time":1657.333496348,"data":"fold1 clip_0.5\n"}
+,{"stream_name":"stdout","time":1671.024408946,"data":"fold1 clip_0.3\n"}
+,{"stream_name":"stdout","time":1671.242279496,"data":"fold1 clip_0.3\n"}
+,{"stream_name":"stdout","time":1685.176349664,"data":"fold1 clip_0.15\n"}
+,{"stream_name":"stdout","time":1685.380419987,"data":"fold1 clip_0.15\n"}
+,{"stream_name":"stdout","time":1699.156802647,"data":"fold1 clip_0.08\n"}
+,{"stream_name":"stdout","time":1699.361481049,"data":"fold1 clip_0.08\n"}
+,{"stream_name":"stdout","time":1713.082379447,"data":"fold1 overlap_5\n"}
+,{"stream_name":"stdout","time":1713.291332218,"data":"fold1 overlap_5\n"}
+,{"stream_name":"stdout","time":1727.267421504,"data":"fold1 overlap_0\n"}
+,{"stream_name":"stdout","time":1727.470614708,"data":"fold1 overlap_0\n"}
+,{"stream_name":"stdout","time":1742.090108998,"data":"fold1 overlap_-5\n"}
+,{"stream_name":"stdout","time":1742.295793467,"data":"fold1 overlap_-5\n"}
+,{"stream_name":"stdout","time":1756.004070667,"data":"fold2 reverb_short\n"}
+,{"stream_name":"stdout","time":1756.215502342,"data":"fold2 reverb_short\n"}
+,{"stream_name":"stdout","time":1769.779314632,"data":"fold2 reverb_medium\n"}
+,{"stream_name":"stdout","time":1769.98387692,"data":"fold2 reverb_medium\n"}
+,{"stream_name":"stdout","time":1783.431790123,"data":"fold2 reverb_long\n"}
+,{"stream_name":"stdout","time":1783.635796621,"data":"fold2 reverb_long\n"}
+,{"stream_name":"stdout","time":1797.12145634,"data":"fold2 clip_0.5\n"}
+,{"stream_name":"stdout","time":1797.329873137,"data":"fold2 clip_0.5\n"}
+,{"stream_name":"stdout","time":1810.854150737,"data":"fold2 clip_0.3\n"}
+,{"stream_name":"stdout","time":1811.061136928,"data":"fold2 clip_0.3\n"}
+,{"stream_name":"stdout","time":1824.664601299,"data":"fold2 clip_0.15\n"}
+,{"stream_name":"stdout","time":1824.868068302,"data":"fold2 clip_0.15\n"}
+,{"stream_name":"stdout","time":1838.848954372,"data":"fold2 clip_0.08\n"}
+,{"stream_name":"stdout","time":1839.05919072,"data":"fold2 clip_0.08\n"}
+,{"stream_name":"stdout","time":1852.9951398,"data":"fold2 overlap_5\n"}
+,{"stream_name":"stdout","time":1853.199539293,"data":"fold2 overlap_5\n"}
+,{"stream_name":"stdout","time":1866.499605537,"data":"fold2 overlap_0\n"}
+,{"stream_name":"stdout","time":1866.703920371,"data":"fold2 overlap_0\n"}
+,{"stream_name":"stdout","time":1880.117087853,"data":"fold2 overlap_-5\n"}
+,{"stream_name":"stdout","time":1880.3282108,"data":"fold2 overlap_-5\n"}
+,{"stream_name":"stdout","time":1893.878683809,"data":"fold3 reverb_short\n"}
+,{"stream_name":"stdout","time":1894.083735161,"data":"fold3 reverb_short\n"}
+,{"stream_name":"stdout","time":1908.002199259,"data":"fold3 reverb_medium\n"}
+,{"stream_name":"stdout","time":1908.207200706,"data":"fold3 reverb_medium\n"}
+,{"stream_name":"stdout","time":1922.378889011,"data":"fold3 reverb_long\n"}
+,{"stream_name":"stdout","time":1922.586871883,"data":"fold3 reverb_long\n"}
+,{"stream_name":"stdout","time":1936.024460327,"data":"fold3 clip_0.5\n"}
+,{"stream_name":"stdout","time":1936.228400326,"data":"fold3 clip_0.5\n"}
+,{"stream_name":"stdout","time":1949.653768415,"data":"fold3 clip_0.3\n"}
+,{"stream_name":"stdout","time":1949.856729606,"data":"fold3 clip_0.3\n"}
+,{"stream_name":"stdout","time":1963.414685313,"data":"fold3 clip_0.15\n"}
+,{"stream_name":"stdout","time":1963.6252343,"data":"fold3 clip_0.15\n"}
+,{"stream_name":"stdout","time":1976.999492838,"data":"fold3 clip_0.08\n"}
+,{"stream_name":"stdout","time":1977.204859659,"data":"fold3 clip_0.08\n"}
+,{"stream_name":"stdout","time":1990.57938563,"data":"fold3 overlap_5\n"}
+,{"stream_name":"stdout","time":1990.784206151,"data":"fold3 overlap_5\n"}
+,{"stream_name":"stdout","time":2004.447004451,"data":"fold3 overlap_0\n"}
+,{"stream_name":"stdout","time":2004.657799019,"data":"fold3 overlap_0\n"}
+,{"stream_name":"stdout","time":2018.092976462,"data":"fold3 overlap_-5\n"}
+,{"stream_name":"stdout","time":2018.296550642,"data":"fold3 overlap_-5\n"}
+,{"stream_name":"stdout","time":2031.78385306,"data":"fold4 reverb_short\n"}
+,{"stream_name":"stdout","time":2031.987580242,"data":"fold4 reverb_short\n"}
+,{"stream_name":"stdout","time":2045.660248134,"data":"fold4 reverb_medium\n"}
+,{"stream_name":"stdout","time":2045.923128397,"data":"fold4 reverb_medium\n"}
+,{"stream_name":"stdout","time":2059.65625699,"data":"fold4 reverb_long\n"}
+,{"stream_name":"stdout","time":2059.860596433,"data":"fold4 reverb_long\n"}
+,{"stream_name":"stdout","time":2073.838855104,"data":"fold4 clip_0.5\n"}
+,{"stream_name":"stdout","time":2074.041644925,"data":"fold4 clip_0.5\n"}
+,{"stream_name":"stdout","time":2087.862861101,"data":"fold4 clip_0.3\n"}
+,{"stream_name":"stdout","time":2088.074169444,"data":"fold4 clip_0.3\n"}
+,{"stream_name":"stdout","time":2102.000049231,"data":"fold4 clip_0.15\n"}
+,{"stream_name":"stdout","time":2102.203738962,"data":"fold4 clip_0.15\n"}
+,{"stream_name":"stdout","time":2115.661910609,"data":"fold4 clip_0.08\n"}
+,{"stream_name":"stdout","time":2115.865718749,"data":"fold4 clip_0.08\n"}
+,{"stream_name":"stdout","time":2129.332291254,"data":"fold4 overlap_5\n"}
+,{"stream_name":"stdout","time":2129.54348976,"data":"fold4 overlap_5\n"}
+,{"stream_name":"stdout","time":2151.571044166,"data":"fold4 overlap_0\n"}
+,{"stream_name":"stdout","time":2151.776455713,"data":"fold4 overlap_0\n"}
+,{"stream_name":"stdout","time":2166.274678996,"data":"fold4 overlap_-5\n"}
+,{"stream_name":"stdout","time":2166.486038534,"data":"fold4 overlap_-5\n"}
+,{"stream_name":"stdout","time":2179.925883228,"data":"fold5 reverb_short\n"}
+,{"stream_name":"stdout","time":2180.13064955,"data":"fold5 reverb_short\n"}
+,{"stream_name":"stdout","time":2194.065465778,"data":"fold5 reverb_medium\n"}
+,{"stream_name":"stdout","time":2194.269036917,"data":"fold5 reverb_medium\n"}
+,{"stream_name":"stdout","time":2207.736736883,"data":"fold5 reverb_long\n"}
+,{"stream_name":"stdout","time":2207.947169893,"data":"fold5 reverb_long\n"}
+,{"stream_name":"stdout","time":2221.605110454,"data":"fold5 clip_0.5\n"}
+,{"stream_name":"stdout","time":2221.809375705,"data":"fold5 clip_0.5\n"}
+,{"stream_name":"stdout","time":2236.253469233,"data":"fold5 clip_0.3\n"}
+,{"stream_name":"stdout","time":2236.457999449,"data":"fold5 clip_0.3\n"}
+,{"stream_name":"stdout","time":2250.336514538,"data":"fold5 clip_0.15\n"}
+,{"stream_name":"stdout","time":2250.548846316,"data":"fold5 clip_0.15\n"}
+,{"stream_name":"stdout","time":2264.467123601,"data":"fold5 clip_0.08\n"}
+,{"stream_name":"stdout","time":2264.671573182,"data":"fold5 clip_0.08\n"}
+,{"stream_name":"stdout","time":2278.684902422,"data":"fold5 overlap_5\n"}
+,{"stream_name":"stdout","time":2278.888998842,"data":"fold5 overlap_5\n"}
+,{"stream_name":"stdout","time":2292.475602568,"data":"fold5 overlap_0\n"}
+,{"stream_name":"stdout","time":2292.688408312,"data":"fold5 overlap_0\n"}
+,{"stream_name":"stdout","time":2306.168150375,"data":"fold5 overlap_-5\n"}
+,{"stream_name":"stdout","time":2306.370958103,"data":"fold5 overlap_-5\n"}
+,{"stream_name":"stdout","time":2308.533153089,"data":"$ python -m src.features.yamnet --folds 1-5 --kinds all --source denoised\n"}
+,{"stream_name":"stderr","time":2311.16467305,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":2311.164719923,"data":"I0000 00:00:1796934741.128364     210 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":2311.367603352,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":2311.367668337,"data":"I0000 00:00:1796934741.128364     210 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":2311.367683142,"data":"\n"}
+,{"stream_name":"stderr","time":2311.367694768,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":2311.367700402,"data":"I0000 00:00:1796934741.128364     210 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":2314.485153245,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":2314.485194201,"data":"I0000 00:00:1796934744.448975     210 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":2314.687892328,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":2314.687931879,"data":"I0000 00:00:1796934744.448975     210 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":2314.687939822,"data":"\n"}
+,{"stream_name":"stderr","time":2314.687944976,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":2314.68795199,"data":"I0000 00:00:1796934744.448975     210 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":2316.002742358,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow_hub/__init__.py:61: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools\u003c81.\n"}
+,{"stream_name":"stderr","time":2316.002781809,"data":"  from pkg_resources import parse_version\n"}
+,{"stream_name":"stderr","time":2316.206488637,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow_hub/__init__.py:61: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools\u003c81.\n"}
+,{"stream_name":"stderr","time":2316.206528435,"data":"  from pkg_resources import parse_version\n"}
+,{"stream_name":"stderr","time":2316.206535527,"data":"\n"}
+,{"stream_name":"stderr","time":2316.206540643,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow_hub/__init__.py:61: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools\u003c81.\n"}
+,{"stream_name":"stderr","time":2316.206546874,"data":"  from pkg_resources import parse_version\n"}
+,{"stream_name":"stderr","time":2316.803203465,"data":"E0000 00:00:1796934746.767210     210 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"}
+,{"stream_name":"stderr","time":2317.006202939,"data":"E0000 00:00:1796934746.767210     210 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"}
+,{"stream_name":"stderr","time":2317.006247918,"data":"\n"}
+,{"stream_name":"stderr","time":2317.006254784,"data":"E0000 00:00:1796934746.767210     210 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"}
+,{"stream_name":"stdout","time":2335.967073555,"data":"fold1 clean_none\n"}
+,{"stream_name":"stdout","time":2336.179335487,"data":"fold1 clean_none\n"}
+,{"stream_name":"stdout","time":2349.651801484,"data":"fold1 noise_20\n"}
+,{"stream_name":"stdout","time":2349.855930284,"data":"fold1 noise_20\n"}
+,{"stream_name":"stdout","time":2363.461041617,"data":"fold1 noise_10\n"}
+,{"stream_name":"stdout","time":2363.664674742,"data":"fold1 noise_10\n"}
+,{"stream_name":"stdout","time":2377.264307121,"data":"fold1 noise_5\n"}
+,{"stream_name":"stdout","time":2377.476209119,"data":"fold1 noise_5\n"}
+,{"stream_name":"stdout","time":2390.845046916,"data":"fold1 noise_0\n"}
+,{"stream_name":"stdout","time":2391.049768463,"data":"fold1 noise_0\n"}
+,{"stream_name":"stdout","time":2404.576524746,"data":"fold1 noise_-5\n"}
+,{"stream_name":"stdout","time":2404.780178933,"data":"fold1 noise_-5\n"}
+,{"stream_name":"stdout","time":2418.217418127,"data":"fold1 reverb_short\n"}
+,{"stream_name":"stdout","time":2418.429559353,"data":"fold1 reverb_short\n"}
+,{"stream_name":"stdout","time":2432.186294932,"data":"fold1 reverb_medium\n"}
+,{"stream_name":"stdout","time":2432.391140568,"data":"fold1 reverb_medium\n"}
+,{"stream_name":"stdout","time":2446.169437938,"data":"fold1 reverb_long\n"}
+,{"stream_name":"stdout","time":2446.372621783,"data":"fold1 reverb_long\n"}
+,{"stream_name":"stdout","time":2460.209142737,"data":"fold1 clip_0.5\n"}
+,{"stream_name":"stdout","time":2460.418461106,"data":"fold1 clip_0.5\n"}
+,{"stream_name":"stdout","time":2474.596334035,"data":"fold1 clip_0.3\n"}
+,{"stream_name":"stdout","time":2474.800105587,"data":"fold1 clip_0.3\n"}
+,{"stream_name":"stdout","time":2488.676659982,"data":"fold1 clip_0.15\n"}
+,{"stream_name":"stdout","time":2488.880367954,"data":"fold1 clip_0.15\n"}
+,{"stream_name":"stdout","time":2502.757977839,"data":"fold1 clip_0.08\n"}
+,{"stream_name":"stdout","time":2502.966770863,"data":"fold1 clip_0.08\n"}
+,{"stream_name":"stdout","time":2516.636327319,"data":"fold1 overlap_5\n"}
+,{"stream_name":"stdout","time":2516.841280167,"data":"fold1 overlap_5\n"}
+,{"stream_name":"stdout","time":2530.360149447,"data":"fold1 overlap_0\n"}
+,{"stream_name":"stdout","time":2530.563149747,"data":"fold1 overlap_0\n"}
+,{"stream_name":"stdout","time":2544.505798882,"data":"fold1 overlap_-5\n"}
+,{"stream_name":"stdout","time":2544.714321275,"data":"fold1 overlap_-5\n"}
+,{"stream_name":"stdout","time":2558.306261077,"data":"fold2 clean_none\n"}
+,{"stream_name":"stdout","time":2558.510119372,"data":"fold2 clean_none\n"}
+,{"stream_name":"stdout","time":2572.329379822,"data":"fold2 noise_20\n"}
+,{"stream_name":"stdout","time":2572.535072658,"data":"fold2 noise_20\n"}
+,{"stream_name":"stdout","time":2586.020682811,"data":"fold2 noise_10\n"}
+,{"stream_name":"stdout","time":2586.230464452,"data":"fold2 noise_10\n"}
+,{"stream_name":"stdout","time":2599.659440929,"data":"fold2 noise_5\n"}
+,{"stream_name":"stdout","time":2599.864960474,"data":"fold2 noise_5\n"}
+,{"stream_name":"stdout","time":2613.303919505,"data":"fold2 noise_0\n"}
+,{"stream_name":"stdout","time":2613.507321449,"data":"fold2 noise_0\n"}
+,{"stream_name":"stdout","time":2626.916145208,"data":"fold2 noise_-5\n"}
+,{"stream_name":"stdout","time":2627.124182339,"data":"fold2 noise_-5\n"}
+,{"stream_name":"stdout","time":2640.577431294,"data":"fold2 reverb_short\n"}
+,{"stream_name":"stdout","time":2640.780498317,"data":"fold2 reverb_short\n"}
+,{"stream_name":"stdout","time":2654.393120014,"data":"fold2 reverb_medium\n"}
+,{"stream_name":"stdout","time":2654.595077496,"data":"fold2 reverb_medium\n"}
+,{"stream_name":"stdout","time":2668.081489289,"data":"fold2 reverb_long\n"}
+,{"stream_name":"stdout","time":2668.28897247,"data":"fold2 reverb_long\n"}
+,{"stream_name":"stdout","time":2682.00113752,"data":"fold2 clip_0.5\n"}
+,{"stream_name":"stdout","time":2682.203755248,"data":"fold2 clip_0.5\n"}
+,{"stream_name":"stdout","time":2695.871578572,"data":"fold2 clip_0.3\n"}
+,{"stream_name":"stdout","time":2696.07467501,"data":"fold2 clip_0.3\n"}
+,{"stream_name":"stdout","time":2709.613697263,"data":"fold2 clip_0.15\n"}
+,{"stream_name":"stdout","time":2709.821828349,"data":"fold2 clip_0.15\n"}
+,{"stream_name":"stdout","time":2723.422961114,"data":"fold2 clip_0.08\n"}
+,{"stream_name":"stdout","time":2723.626069261,"data":"fold2 clip_0.08\n"}
+,{"stream_name":"stdout","time":2737.105582298,"data":"fold2 overlap_5\n"}
+,{"stream_name":"stdout","time":2737.308287951,"data":"fold2 overlap_5\n"}
+,{"stream_name":"stdout","time":2750.666567669,"data":"fold2 overlap_0\n"}
+,{"stream_name":"stdout","time":2750.874783793,"data":"fold2 overlap_0\n"}
+,{"stream_name":"stdout","time":2769.012239126,"data":"fold2 overlap_-5\n"}
+,{"stream_name":"stdout","time":2769.216140723,"data":"fold2 overlap_-5\n"}
+,{"stream_name":"stdout","time":2790.414498009,"data":"fold3 clean_none\n"}
+,{"stream_name":"stdout","time":2790.625920696,"data":"fold3 clean_none\n"}
+,{"stream_name":"stdout","time":2804.688247295,"data":"fold3 noise_20\n"}
+,{"stream_name":"stdout","time":2804.894220606,"data":"fold3 noise_20\n"}
+,{"stream_name":"stdout","time":2818.577426639,"data":"fold3 noise_10\n"}
+,{"stream_name":"stdout","time":2818.781500404,"data":"fold3 noise_10\n"}
+,{"stream_name":"stdout","time":2832.540703159,"data":"fold3 noise_5\n"}
+,{"stream_name":"stdout","time":2832.76243627,"data":"fold3 noise_5\n"}
+,{"stream_name":"stdout","time":2846.351606422,"data":"fold3 noise_0\n"}
+,{"stream_name":"stdout","time":2846.555345214,"data":"fold3 noise_0\n"}
+,{"stream_name":"stdout","time":2860.141953797,"data":"fold3 noise_-5\n"}
+,{"stream_name":"stdout","time":2860.346885877,"data":"fold3 noise_-5\n"}
+,{"stream_name":"stdout","time":2873.966141969,"data":"fold3 reverb_short\n"}
+,{"stream_name":"stdout","time":2874.175251943,"data":"fold3 reverb_short\n"}
+,{"stream_name":"stdout","time":2887.638363051,"data":"fold3 reverb_medium\n"}
+,{"stream_name":"stdout","time":2887.843523783,"data":"fold3 reverb_medium\n"}
+,{"stream_name":"stdout","time":2901.53282762,"data":"fold3 reverb_long\n"}
+,{"stream_name":"stdout","time":2901.73710113,"data":"fold3 reverb_long\n"}
+,{"stream_name":"stdout","time":2915.540380269,"data":"fold3 clip_0.5\n"}
+,{"stream_name":"stdout","time":2915.749825558,"data":"fold3 clip_0.5\n"}
+,{"stream_name":"stdout","time":2929.755483141,"data":"fold3 clip_0.3\n"}
+,{"stream_name":"stdout","time":2929.959903703,"data":"fold3 clip_0.3\n"}
+,{"stream_name":"stdout","time":2944.519886263,"data":"fold3 clip_0.15\n"}
+,{"stream_name":"stdout","time":2944.722775007,"data":"fold3 clip_0.15\n"}
+,{"stream_name":"stdout","time":2958.593499879,"data":"fold3 clip_0.08\n"}
+,{"stream_name":"stdout","time":2958.802278273,"data":"fold3 clip_0.08\n"}
+,{"stream_name":"stdout","time":2972.584859335,"data":"fold3 overlap_5\n"}
+,{"stream_name":"stdout","time":2972.787453717,"data":"fold3 overlap_5\n"}
+,{"stream_name":"stdout","time":2986.367198558,"data":"fold3 overlap_0\n"}
+,{"stream_name":"stdout","time":2986.569916303,"data":"fold3 overlap_0\n"}
+,{"stream_name":"stdout","time":3000.465203733,"data":"fold3 overlap_-5\n"}
+,{"stream_name":"stdout","time":3000.674152018,"data":"fold3 overlap_-5\n"}
+,{"stream_name":"stdout","time":3014.869048462,"data":"fold4 clean_none\n"}
+,{"stream_name":"stdout","time":3015.072917564,"data":"fold4 clean_none\n"}
+,{"stream_name":"stdout","time":3029.223647398,"data":"fold4 noise_20\n"}
+,{"stream_name":"stdout","time":3029.426379255,"data":"fold4 noise_20\n"}
+,{"stream_name":"stdout","time":3043.336800761,"data":"fold4 noise_10\n"}
+,{"stream_name":"stdout","time":3043.545560535,"data":"fold4 noise_10\n"}
+,{"stream_name":"stdout","time":3057.380394533,"data":"fold4 noise_5\n"}
+,{"stream_name":"stdout","time":3057.584808325,"data":"fold4 noise_5\n"}
+,{"stream_name":"stdout","time":3071.710922953,"data":"fold4 noise_0\n"}
+,{"stream_name":"stdout","time":3071.913783047,"data":"fold4 noise_0\n"}
+,{"stream_name":"stdout","time":3085.985367941,"data":"fold4 noise_-5\n"}
+,{"stream_name":"stdout","time":3086.19437956,"data":"fold4 noise_-5\n"}
+,{"stream_name":"stdout","time":3100.014498556,"data":"fold4 reverb_short\n"}
+,{"stream_name":"stdout","time":3100.217751493,"data":"fold4 reverb_short\n"}
+,{"stream_name":"stdout","time":3114.195513952,"data":"fold4 reverb_medium\n"}
+,{"stream_name":"stdout","time":3114.398543924,"data":"fold4 reverb_medium\n"}
+,{"stream_name":"stdout","time":3128.149908428,"data":"fold4 reverb_long\n"}
+,{"stream_name":"stdout","time":3128.359489913,"data":"fold4 reverb_long\n"}
+,{"stream_name":"stdout","time":3142.454442294,"data":"fold4 clip_0.5\n"}
+,{"stream_name":"stdout","time":3142.657306674,"data":"fold4 clip_0.5\n"}
+,{"stream_name":"stdout","time":3156.852571762,"data":"fold4 clip_0.3\n"}
+,{"stream_name":"stdout","time":3157.055922911,"data":"fold4 clip_0.3\n"}
+,{"stream_name":"stdout","time":3170.678295484,"data":"fold4 clip_0.15\n"}
+,{"stream_name":"stdout","time":3170.886841598,"data":"fold4 clip_0.15\n"}
+,{"stream_name":"stdout","time":3184.710016971,"data":"fold4 clip_0.08\n"}
+,{"stream_name":"stdout","time":3184.914142342,"data":"fold4 clip_0.08\n"}
+,{"stream_name":"stdout","time":3199.400690534,"data":"fold4 overlap_5\n"}
+,{"stream_name":"stdout","time":3199.604630945,"data":"fold4 overlap_5\n"}
+,{"stream_name":"stdout","time":3214.239446779,"data":"fold4 overlap_0\n"}
+,{"stream_name":"stdout","time":3214.450119281,"data":"fold4 overlap_0\n"}
+,{"stream_name":"stdout","time":3229.483422596,"data":"fold4 overlap_-5\n"}
+,{"stream_name":"stdout","time":3229.686620645,"data":"fold4 overlap_-5\n"}
+,{"stream_name":"stdout","time":3243.869768232,"data":"fold5 clean_none\n"}
+,{"stream_name":"stdout","time":3244.072671778,"data":"fold5 clean_none\n"}
+,{"stream_name":"stdout","time":3257.590412225,"data":"fold5 noise_20\n"}
+,{"stream_name":"stdout","time":3257.799255621,"data":"fold5 noise_20\n"}
+,{"stream_name":"stdout","time":3271.41079199,"data":"fold5 noise_10\n"}
+,{"stream_name":"stdout","time":3271.614381625,"data":"fold5 noise_10\n"}
+,{"stream_name":"stdout","time":3285.16795962,"data":"fold5 noise_5\n"}
+,{"stream_name":"stdout","time":3285.37126231,"data":"fold5 noise_5\n"}
+,{"stream_name":"stdout","time":3298.890461136,"data":"fold5 noise_0\n"}
+,{"stream_name":"stdout","time":3299.099573055,"data":"fold5 noise_0\n"}
+,{"stream_name":"stdout","time":3312.65987086,"data":"fold5 noise_-5\n"}
+,{"stream_name":"stdout","time":3312.862620967,"data":"fold5 noise_-5\n"}
+,{"stream_name":"stdout","time":3326.410998079,"data":"fold5 reverb_short\n"}
+,{"stream_name":"stdout","time":3326.614211329,"data":"fold5 reverb_short\n"}
+,{"stream_name":"stdout","time":3340.217170959,"data":"fold5 reverb_medium\n"}
+,{"stream_name":"stdout","time":3340.427071297,"data":"fold5 reverb_medium\n"}
+,{"stream_name":"stdout","time":3354.045717851,"data":"fold5 reverb_long\n"}
+,{"stream_name":"stdout","time":3354.248673484,"data":"fold5 reverb_long\n"}
+,{"stream_name":"stdout","time":3367.781774519,"data":"fold5 clip_0.5\n"}
+,{"stream_name":"stdout","time":3367.984539008,"data":"fold5 clip_0.5\n"}
+,{"stream_name":"stdout","time":3381.718317143,"data":"fold5 clip_0.3\n"}
+,{"stream_name":"stdout","time":3381.927540286,"data":"fold5 clip_0.3\n"}
+,{"stream_name":"stdout","time":3404.312360105,"data":"fold5 clip_0.15\n"}
+,{"stream_name":"stdout","time":3404.517896049,"data":"fold5 clip_0.15\n"}
+,{"stream_name":"stdout","time":3420.978300801,"data":"fold5 clip_0.08\n"}
+,{"stream_name":"stdout","time":3421.208179694,"data":"fold5 clip_0.08\n"}
+,{"stream_name":"stdout","time":3434.893447849,"data":"fold5 overlap_5\n"}
+,{"stream_name":"stdout","time":3435.096363217,"data":"fold5 overlap_5\n"}
+,{"stream_name":"stdout","time":3448.478864248,"data":"fold5 overlap_0\n"}
+,{"stream_name":"stdout","time":3448.682634988,"data":"fold5 overlap_0\n"}
+,{"stream_name":"stdout","time":3462.189659199,"data":"fold5 overlap_-5\n"}
+,{"stream_name":"stdout","time":3462.404694932,"data":"fold5 overlap_-5\n"}
+,{"stream_name":"stdout","time":3464.967831185,"data":"$ python -m src.features.yamnet --augmented 3\n"}
+,{"stream_name":"stderr","time":3474.591142466,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":3474.59118992,"data":"I0000 00:00:1796935904.555072     237 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":3474.794041534,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":3474.794079895,"data":"I0000 00:00:1796935904.555072     237 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":3474.794086458,"data":"\n"}
+,{"stream_name":"stderr","time":3474.794091186,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":3474.794096926,"data":"I0000 00:00:1796935904.555072     237 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":3478.798737014,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":3478.798779626,"data":"I0000 00:00:1796935908.762688     237 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":3479.001406603,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":3479.001446422,"data":"I0000 00:00:1796935908.762688     237 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":3479.001453361,"data":"\n"}
+,{"stream_name":"stderr","time":3479.001458596,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":3479.001479916,"data":"I0000 00:00:1796935908.762688     237 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":3480.476817719,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow_hub/__init__.py:61: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools\u003c81.\n"}
+,{"stream_name":"stderr","time":3480.476866197,"data":"  from pkg_resources import parse_version\n"}
+,{"stream_name":"stderr","time":3480.680068243,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow_hub/__init__.py:61: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools\u003c81.\n"}
+,{"stream_name":"stderr","time":3480.680109627,"data":"  from pkg_resources import parse_version\n"}
+,{"stream_name":"stderr","time":3480.680116381,"data":"\n"}
+,{"stream_name":"stderr","time":3480.680121318,"data":"/usr/local/lib/python3.13/dist-packages/tensorflow_hub/__init__.py:61: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools\u003c81.\n"}
+,{"stream_name":"stderr","time":3480.680127578,"data":"  from pkg_resources import parse_version\n"}
+,{"stream_name":"stderr","time":3481.884668587,"data":"E0000 00:00:1796935911.848770     237 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"}
+,{"stream_name":"stderr","time":3482.0875388,"data":"E0000 00:00:1796935911.848770     237 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"}
+,{"stream_name":"stderr","time":3482.087580263,"data":"\n"}
+,{"stream_name":"stderr","time":3482.087586705,"data":"E0000 00:00:1796935911.848770     237 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"}
+,{"stream_name":"stdout","time":3552.493539621,"data":"augmented copy 0 embeddings done\n"}
+,{"stream_name":"stdout","time":3552.709248477,"data":"augmented copy 0 embeddings done\n"}
+,{"stream_name":"stdout","time":3613.738267918,"data":"augmented copy 1 embeddings done\n"}
+,{"stream_name":"stdout","time":3613.948421561,"data":"augmented copy 1 embeddings done\n"}
+,{"stream_name":"stdout","time":3676.388048379,"data":"augmented copy 2 embeddings done\n"}
+,{"stream_name":"stdout","time":3676.608232484,"data":"augmented copy 2 embeddings done\n"}
+,{"stream_name":"stderr","time":3684.83964329,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3684.839688241,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3685.105839229,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3685.105870598,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3686.0506478,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":3686.173121621,"data":"[NbConvertApp] Writing 18921 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":3689.496218234,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3690.188231261,"data":"[NbConvertApp] Writing 295458 bytes to __results__.html\n"}
+]

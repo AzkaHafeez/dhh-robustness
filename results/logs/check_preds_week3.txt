@@ -1,0 +1,14 @@
+models=['m1', 'm2', 'm3', 'm4'] conds=['clean', 'aug', 'denoise'] folds=['1-5'] kinds=all
+prediction files: 960/960
+  m1_clean: commit(s) 319b292, 95c51b3   WARNING: mixed code versions
+  m2_clean: commit(s) 95c51b3, fd803e0   WARNING: mixed code versions
+  m3_clean: commit(s) 95c51b3, d63b4b6   WARNING: mixed code versions
+  m4_clean: commit(s) 319b292, 95c51b3   WARNING: mixed code versions
+  m1_aug: commit(s) 95c51b3
+  m2_aug: commit(s) 95c51b3
+  m3_aug: commit(s) 95c51b3
+  m4_aug: commit(s) 95c51b3
+  m1_denoise: commit(s) 95c51b3
+  m2_denoise: commit(s) 95c51b3
+  m3_denoise: commit(s) 95c51b3
+  m4_denoise: commit(s) 95c51b3

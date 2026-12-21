@@ -67,3 +67,25 @@ Roadmap defaults adopted unless noted.
 - Demo: M2 augmented (fold 1), temperature-scaled with its validation T; falls back to M2 clean while the augmented checkpoint is absent. Alert card fires when the top-1 class is critical and its calibrated probability is at least τ.
 - `m4frozen` (frozen PANNs + LR) stays a Week 2 fallback figure only; it is not one of the 12 pairs.
 - Metric count: `all_metrics.csv` holds 6 metrics per prediction file, so the complete 12-pair grid is 960 × 6 = 5,760 rows.
+
+## M2 augmented: schedule change after a failed validation gate (before any metrics or figures were built)
+- First run (60 epochs, same as clean): validation accuracy 0.746 against 0.822 clean (-7.6 points), outside the 3-point gate. The learning curves showed it had not converged (train accuracy 0.76 at epoch 60, validation still rising), unlike the clean run (train 0.99). The decision to retrain was taken from the validation gap and curves. The test predictions of that run had already been written in the same Kaggle notebook and were not used to tune anything else.
+- Second run: same augmentation, `--epochs 120` (cosine over 120, best epoch on validation, patience unchanged), notebook `dhh-week3-m2-long`, code at v0.3-week3. Validation 0.833 vs 0.822 clean (+1.1), test-clean 0.798 vs 0.788 (+1.1). This is the run used everywhere.
+- **Caveat for the report:** the M2 augmented arm was trained for twice as many epochs as the M2 clean arm (120 vs 60). Part of the augmented gain on M2 could come from the longer schedule rather than augmentation itself. The clean arm was not re-run at 120 epochs (its validation accuracy had plateaued by epoch ~55). M1, M3 and M4 arms use identical budgets in both conditions.
+- The first run's metrics and learning curves are kept in `results/archive/m2_aug_60ep/`.
+
+## Week 3 results (960/960 prediction files, 5,760 metric rows, no missing cells; tag v0.3-experiments)
+Mean accuracy over 5 folds.
+
+| | clean test | aug test | denoise test | aug - clean (val) | gate |
+|---|---|---|---|---|---|
+| M1 | 0.459 | 0.469 | 0.127 | +2.0 | pass |
+| M2 | 0.788 | 0.798 | 0.377 | +1.1 | pass (after retrain) |
+| M3 | 0.837 | 0.845 | 0.341 | -1.3 | pass |
+| M4 | 0.932 | 0.915 | 0.615 | -2.3 | pass (within 3) |
+
+- **RQ2, augmentation:** helps at every unseen DEMAND noise level for all four models. At 0 dB: M1 0.219→0.265, M2 0.504→0.582, M3 0.568→0.641, M4 0.797→0.840; at -5 dB M4 0.698→0.764. Largest gains on reverberation (M2 long RT60 0.529→0.676, M4 0.740→0.826). Clipping is unchanged or slightly worse at the heaviest level (M2 0.576→0.526 at 0.08), so noise+reverb augmentation does not transfer to clipping.
+- **RQ2, denoiser first:** worst arm for every model on every condition, including clean input (M4 0.932→0.615, M2 0.788→0.377). The gate treats non-stationary background and many ESC-50 classes alike: texture classes are erased (M4 clean-input recall: train 0.98→0.00, rain 0.95→0.00, sea waves 0.95→0.00, footsteps 0.78→0.00), while transients survive (crow, cat, rooster, knock unchanged). Median RMS falls to 0.44 of the original. Denoiser also removes the steady tonal clock alarm, even from clean input; the siren survives. Denoising before classification is therefore not a free preprocessing step; it needs a classifier trained on denoised audio to be fair, which was out of scope (condition c uses the clean checkpoint by design).
+- **Critical classes under noise (clean training):** M1 glass breaking falls to 0 recall at any noise level. M4 keeps critical recall 0.81 at 0 dB; M2 and M3 fall to 0.42 and 0.48. Critical recall is helped most by augmentation (M2 0 dB: 0.42→0.58).
+- **Calibration:** temperatures are below 1 for M1, M3 and M4 (T 0.61-0.73 clean-trained), i.e. the models are under-confident on clean validation. On clean test input scaling lowers ECE for M1 (0.191→0.074), M3 (0.108→0.051) and the aug models, but on noisy test input (0 dB) ECE after scaling is *worse* than before for M1, M3 and M4 clean (e.g. M3 0.113→0.162, M4 0.054→0.074): a temperature fitted on clean validation does not transfer under distribution shift. The denoise condition is the worst calibrated (ECE 0.10-0.36).
+- Mixed code versions reported by `check_preds` for the clean pairs are the Week 2 files (319b292, fd803e0, d63b4b6) next to the Week 3 additions (95c51b3). Model and prediction code did not change between them.

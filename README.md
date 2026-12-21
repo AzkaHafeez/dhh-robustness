@@ -54,7 +54,7 @@ python -m src.denoise.spectral_gate --folds 1-5 --kinds all            # conditi
 python -m src.denoise.spectral_gate --listen                           # denoised alarms + figure
 python -m src.corrupt.augment --copies 3                               # offline copies for M1 / M3 (condition b)
 python -m src.train.train_svm --cond aug                               # M1 aug, CPU
-python -m src.train.train_cnn --folds 1-5 --cond aug                   # M2 aug, GPU (notebooks/week3_gpu.ipynb)
+python -m src.train.train_cnn --folds 1-5 --cond aug --epochs 120          # M2 aug, GPU (notebooks/week3_m2_long.ipynb; the 60-epoch run failed the validation gate, see decisions.md)
 python -m src.train.train_panns --folds 1-5 --cond aug --pretrained <Cnn14_16k_mAP=0.438.pth>   # M4 aug, GPU
 python -m src.features.yamnet --folds 1-5 --kinds reverb,clip,overlap  # TensorFlow (week3_yamnet.ipynb)
 python -m src.features.yamnet --folds 1-5 --kinds all --source denoised
