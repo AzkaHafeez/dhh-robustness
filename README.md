@@ -94,6 +94,7 @@ python -m src.eval.plots          # + tau_sweep.png, auc_snr.png
 python -m src.eval.tables_md      # report/tables/*.md, generated from the CSVs
 npm install --prefix report       # once: the docx package
 python report/build_report.py     # report/report.md and report/report.docx (Word fills in the contents page)
+python report/slides/slide_data.py && node report/slides/build_deck.js   # report/slides/final.pptx (needs pptxgenjs; see the header of build_deck.js)
 ```
 
 ### Demo
