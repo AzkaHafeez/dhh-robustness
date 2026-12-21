@@ -1,0 +1,8 @@
+{
+  "name": "dhh-report",
+  "private": true,
+  "description": "Builds report/report.docx from report/build/blocks.json (see build_report.py)",
+  "dependencies": {
+    "docx": "9.19.0"
+  }
+}

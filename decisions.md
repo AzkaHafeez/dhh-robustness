@@ -122,3 +122,25 @@ listed on 6 Dec (p. 21), fixed here before `stats.py` existed, so it is not chos
   form a separate Holm family. The result is reported whichever way it goes.
 - **Freeze.** Once the control run, statistics, latency and figures are in, the results are tagged `v1.0-results`.
   After that a bug is fixed only if it changes a headline number, and the fix is noted in the report.
+
+## Week 4 results (22 Dec 2026, frozen at `v1.0-results`)
+- **Reproduction.** Re-running `metrics`, `calibration` and `stats` after adding the control left every existing
+  row byte-identical; the files only gained the control's rows (`all_metrics.csv` +480, `calibration.csv` +80,
+  `condition_summary.csv` +16, `temperatures.csv` +5; the 12-pair grid is still 5,760 rows). The reliability figures
+  changed in a few low-count bins because plots and stats now read T at full precision from `calibration.csv`
+  instead of the 4-decimal `temperatures.csv` (one clip's false alarm differed before); no ECE value changed.
+- **Statistics.** All 28 planned comparisons are significant after Holm (largest adjusted p 0.0018); Wilcoxon gives
+  0.0625 everywhere (all five folds agree) except M2 clean vs aug at -5 dB (4/5 folds, 0.125).
+- **M2 control.** 120-epoch clean M2: validation 84.7%, test 80.5% clean, 51.8% at 0 dB, 40.6% at -5 dB.
+  vs aug: -0.7 clean (Holm 0.47), +6.5 at 0 dB (Holm < 0.0001, 5/5 folds), +2.6 at -5 dB (Holm 0.045, 3/5 folds).
+  vs 60-epoch clean: +1.8 clean (Holm 0.027), +1.4 at 0 dB (Holm 0.095), +2.0 at -5 dB (Holm 0.015).
+  So most of M2's augmentation gain at 0 dB is augmentation; about half of the -5 dB gain is the longer schedule.
+  The 12 pairs keep the runs as trained; the report states the control next to them.
+- **Latency** (Intel Core Ultra 7 155H, 1 thread, median per 5 s clip): M1 3.4 ms, M2 18.9 ms, M3 40.2 ms
+  (TensorFlow venv), M4 365.9 ms, denoiser 43.6 ms.
+- **Real-world clips vs ESC-50.** None of the 38 Freesound ids is an ESC-50 source recording (`src_file`); now a test.
+- **DEMAND licence.** The Zenodo record lists CC BY 4.0 (rights) and CC BY-SA 3.0 (description); the stricter
+  CC BY-SA 3.0 is followed for the demo's DEMAND excerpts.
+- **Demo assets.** PSTATION and SPSQUARE are stored without the `_16k` suffix; the Week 3 demo built their paths by
+  hand and would have failed for those two environments. Paths now come from `manifests/noise_test.csv`.
+- **Report.** Word, built by `report/build_report.py` from `report/sections/` and tables generated from the CSVs.

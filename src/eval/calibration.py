@@ -68,6 +68,12 @@ def temperatures(val_dir, pairs):
     return out
 
 
+def load_temperatures(calibration_csv):
+    """{(model, cond, fold): T} at full precision, from calibration.csv (temperatures.csv is rounded for reading)."""
+    t = pd.read_csv(calibration_csv, usecols=["model", "cond", "fold", "T"]).drop_duplicates(["model", "cond", "fold"])
+    return {(m, c, int(f)): float(T) for m, c, f, T in zip(t.model, t.cond, t.fold, t["T"])}
+
+
 def calibration_table(preds_dir, val_dir, critical, tau, n_bins=15):
     """Every test prediction file: ECE, NLL and false-alarm rate before and after temperature scaling."""
     from .metrics import false_alarm_rate

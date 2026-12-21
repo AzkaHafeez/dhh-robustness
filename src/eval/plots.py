@@ -247,7 +247,7 @@ def reliability_grid(preds_dir, temps, out, cond="clean", kind="clean", level="n
         y, before, after = [], [], []
         for f in files:
             d, fold = np.load(f), int(f.parent.name[4:])
-            T = temps.loc[(m, cond, fold), "T"]
+            T = temps[(m, cond, fold)]
             y.append(d["y"])
             before.append(d["probs"])
             after.append(apply_temperature(d["logprobs"], T))
@@ -273,6 +273,78 @@ def reliability_grid(preds_dir, temps, out, cond="clean", kind="clean", level="n
     save(fig, out)
 
 
+def tau_sweep(fa, out, cond="clean"):
+    """False-alarm rate and alert recall against the alert threshold tau (raw probabilities, condition a).
+    Lines are told apart by colour, marker and an end label (identity is never colour alone)."""
+    t = fa[(fa.cond == cond) & (~fa.temperature_scaled)]
+    cells = [(("clean", "none"), "clean test input"), (("noise", "0"), "DEMAND noise at 0 dB")]
+    rows = [("false_alarm", "False-alarm rate\n(non-critical clips that fire)"),
+            ("alert_recall", "Alert recall\n(critical clips that fire correctly)")]
+    models = [m for m in STYLE if m in set(t.model)]
+    fig, axes = plt.subplots(2, 2, figsize=(10.5, 6.6), sharex=True, squeeze=False)
+    for c, ((kind, level), title) in enumerate(cells):
+        for r, (metric, ylabel) in enumerate(rows):
+            ax = axes[r, c]
+            ends = []
+            for m in models:
+                label, colour, marker = STYLE[m]
+                d = t[(t.model == m) & (t.kind == kind) & (t.level == level)].sort_values("tau")
+                ax.errorbar(d.tau, d[f"{metric}_mean"], yerr=d[f"{metric}_std"], color=colour, marker=marker,
+                            markersize=7, markeredgecolor="white", markeredgewidth=1.2, linewidth=2, capsize=2.5,
+                            elinewidth=0.8, label=label)
+                ends.append(d[f"{metric}_mean"].iloc[-1])
+            top = 1.02 if metric == "alert_recall" else max(0.05, float(t[f"{metric}_mean"].max()) * 1.25)
+            if metric == "alert_recall":     # false-alarm lines sit on top of each other near 0: legend + markers only
+                for m, y in zip(models, spread(ends, top * 0.06)):
+                    ax.text(0.915, y, m.upper(), va="center", fontsize=9, color=INK)
+            ax.axvline(0.5, color=MUTED, linewidth=1, linestyle=":")
+            ax.set_ylim(0, top)
+            ax.set_xlim(0.27, 0.95)
+            if r == 0:
+                ax.set_title(title, color=INK, fontsize=10, loc="left")
+            if c == 0:
+                ax.set_ylabel(ylabel, color=INK, fontsize=9)
+            if r == 1:
+                ax.set_xlabel("alert threshold \u03c4 (dotted: \u03c4 = 0.5, D2)", color=INK, fontsize=9)
+            tidy(ax)
+    fig.suptitle(f"RQ3: alert trade-off against \u03c4, condition (a) clean training, uncalibrated "
+                 f"(mean \u00b1 SD over folds)", color=INK, fontsize=11, x=0.01, ha="left")
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=len(models), frameon=False, fontsize=9)
+    fig.tight_layout(rect=(0, 0.05, 1, 0.95))
+    save(fig, out)
+
+
+def auc_bars(auc, out):
+    """Area under accuracy / critical recall over SNR -5..20 dB, per model and training condition."""
+    metrics = [("accuracy", "Accuracy"), ("critical_recall", "Critical recall")]
+    models = [m for m in STYLE if m in set(auc.model)]
+    conds = [c for c in COND_STYLE if c in set(auc.cond)]
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.4), sharey=True)
+    bar = 0.8 / len(conds)
+    for ax, (metric, title) in zip(axes, metrics):
+        for i, cond in enumerate(conds):
+            label, colour, _, _ = COND_STYLE[cond]
+            d = auc[(auc.metric == metric) & (auc.cond == cond)].set_index("model").reindex(models)
+            x = np.arange(len(models)) + (i - (len(conds) - 1) / 2) * bar
+            ax.bar(x, d.auc_mean, width=bar * 0.9, yerr=d.auc_std, color=colour, label=label,
+                   edgecolor="white", linewidth=2, error_kw=dict(elinewidth=0.8, capsize=2, ecolor=MUTED))
+            for xi, v, sd in zip(x, d.auc_mean, d.auc_std.fillna(0)):
+                ax.text(xi, v + sd + 0.015, f"{v:.2f}", ha="center", va="bottom", fontsize=7.5, color=INK)
+        ax.set_xticks(np.arange(len(models)), [STYLE[m][0].replace(" ", "\n", 1) for m in models], fontsize=8.5)
+        ax.set_ylim(0, 1.05)
+        ax.set_title(f"{title}: area under the curve over SNR \u22125 to 20 dB / 25 dB", color=INK, fontsize=10,
+                     loc="left")
+        tidy(ax)
+    axes[0].set_ylabel("mean over the SNR range", color=INK, fontsize=9)
+    fig.suptitle("RQ1/RQ2: one number per curve (unseen DEMAND noise; mean \u00b1 SD over folds)",
+                 color=INK, fontsize=11, x=0.01, ha="left")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=len(conds), frameon=False, fontsize=9)
+    fig.tight_layout(rect=(0, 0.07, 1, 0.94))
+    save(fig, out)
+
+
 def main():
     from ..data.esc50 import class_names, critical_ids, load_meta
     from ..utils import load_config
@@ -290,11 +362,17 @@ def main():
     meta = load_meta()
     critical_heatmap(preds, figs / "critical_heatmap_clean.png", critical_ids(meta, load_config()),
                      class_names(meta))
-    temps_path = results_dir() / "tables" / "temperatures.csv"
-    if temps_path.exists():
-        temps = pd.read_csv(temps_path).set_index(["model", "cond", "fold"])
+    calib_path = results_dir() / "metrics" / "calibration.csv"
+    if calib_path.exists():
+        from .calibration import load_temperatures
+        temps = load_temperatures(calib_path)     # full precision, as in calibration.csv
         reliability_grid(preds, temps, figs / "reliability_clean.png")
         reliability_grid(preds, temps, figs / "reliability_noise0.png", kind="noise", level="0")
+    tables = results_dir() / "tables"
+    if (tables / "false_alarm.csv").exists():
+        tau_sweep(pd.read_csv(tables / "false_alarm.csv", dtype={"level": str}), figs / "tau_sweep.png")
+    if (tables / "auc_snr.csv").exists():
+        auc_bars(pd.read_csv(tables / "auc_snr.csv"), figs / "auc_snr.png")
 
 
 if __name__ == "__main__":

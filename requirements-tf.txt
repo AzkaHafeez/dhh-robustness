@@ -1,0 +1,13 @@
+# Separate environment for YAMNet (M3): embeddings and CPU latency. Keeps TensorFlow away from the PyTorch pins.
+#   python -m venv <somewhere outside OneDrive>/dhh-tf   (Python 3.10)
+#   <venv>/Scripts/pip install -r requirements-tf.txt
+#   <venv>/Scripts/python -m src.eval.latency --models m3
+tensorflow==2.22.0
+tensorflow-hub==0.16.1
+joblib==1.6.0
+numpy==2.2.6
+pandas==2.3.3
+PyYAML==6.0.4
+scikit-learn==1.7.2
+scipy==1.15.3
+soundfile==0.14.0

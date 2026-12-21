@@ -1,12 +1,16 @@
+# Data and corruption protocol
+
 ## Data
 
 All audio is processed as 16 kHz mono. ESC-50 clips are resampled from 44.1 kHz and fixed at 80,000 samples (5 s).
+
+*Table 3. Datasets.*
 
 | Dataset | Role | Used here | Licence |
 |---|---|---|---|
 | ESC-50 [9] | clean clips, 50 classes, official 5 folds | 2,000 clips | CC BY-NC 3.0 |
 | MUSAN [18] | training noise only | 930 noise and 660 music files, plus 300 babble mixtures of 3 to 5 speech files | CC BY 4.0 |
-| DEMAND [19] | test noise only | 9 environments, channel 1 | see the Zenodo record |
+| DEMAND [19] | test noise only | 9 environments, channel 1 | CC BY-SA 3.0 (the Zenodo record also lists CC BY 4.0) |
 | OpenSLR SLR28 [13] | room impulse responses (RIRs) | 3,000 simulated (training), 243 measured (testing) | Apache 2.0 |
 
 Seven ESC-50 classes are treated as safety-critical: crying baby, door knock, siren, car horn, glass breaking, clock alarm and dog. Clock alarm stands in for fire and smoke alarms, which ESC-50 does not contain.
@@ -20,6 +24,8 @@ The nine DEMAND environments are DKITCHEN, DLIVING, DWASHING, OHALLWAY, OMEETING
 ## Corruption protocol
 
 Each clip of each test fold is evaluated in 16 conditions.
+
+*Table 4. The test grid: 16 conditions applied to every test fold.*
 
 | Corruption | Levels | Method |
 |---|---|---|
@@ -41,7 +47,7 @@ Each clip of each test fold is evaluated in 16 conditions.
 
 ![One siren clip under every corruption level: waveform and log-mel spectrogram](../figures/corruption_panel.png)
 
-*Figure: one siren clip under every test condition, as waveform (left) and log-mel spectrogram (right).*
+*Figure 1. One siren clip under every test condition, as waveform (left) and log-mel spectrogram (right).*
 
 ## Training-time augmentation (condition b)
 

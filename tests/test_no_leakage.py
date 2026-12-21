@@ -51,3 +51,17 @@ def test_augmented_copies_use_training_sources_only():
         assert set(info.rir_path.dropna()) <= rir_train, f.name
         snr = info.snr_db.dropna()
         assert snr.between(0, 20).all()
+
+
+def test_real_world_clips_are_not_esc50_source_recordings():
+    """ESC-50 clips are cut from Freesound recordings (src_file = Freesound id); the real-world check must not reuse one."""
+    from src.data.esc50 import load_meta
+    sources = ROOT / "real_world" / "SOURCES.csv"
+    try:
+        meta = load_meta()
+    except FileNotFoundError:
+        pytest.skip("ESC-50 metadata not downloaded")
+    ids = pd.read_csv(sources).source_url.str.extract(r"freesound\.org/s/(\d+)")[0]
+    assert ids.notna().all(), "every real-world clip should have a Freesound id"
+    esc = set(meta.src_file.astype(str).str.lstrip("0"))
+    assert not set(ids) & esc

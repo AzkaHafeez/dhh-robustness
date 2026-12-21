@@ -81,10 +81,28 @@ python -m src.eval.run_grid --models m1 m2 m3 m4 --conds clean aug denoise --rea
 python -m src.eval.real_world                          # results/tables/real_world.csv
 ```
 
+### Week 4: control run, statistics, latency, report
+```
+python -m src.train.train_cnn --folds 1-5 --cond clean120 --epochs 120   # M2 control: clean audio, 120 epochs, GPU (notebooks/week4_m2_control.ipynb)
+python -m src.eval.run_grid --models m2 --conds clean120 --kinds all     # 80 control prediction files
+python -m src.eval.check_preds --models m2 --conds clean120 --kinds all
+python -m src.eval.metrics && python -m src.eval.calibration             # the 12 pairs are unchanged; the control adds rows
+python -m src.eval.stats          # results/tables/{auc_snr,false_alarm,stats}.csv: 28 planned tests + the control family
+python -m src.eval.latency --models m1 m2 m4 denoise                      # one thread, batch 1; run alone, not in parallel
+<tf-venv>/Scripts/python -m src.eval.latency --models m3                  # YAMNet needs TensorFlow: pip install -r requirements-tf.txt
+python -m src.eval.plots          # + tau_sweep.png, auc_snr.png
+python -m src.eval.tables_md      # report/tables/*.md, generated from the CSVs
+npm install --prefix report       # once: the docx package
+python report/build_report.py     # report/report.md and report/report.docx (Word fills in the contents page)
+```
+
 ### Demo
 ```
 pip install -r demo/requirements.txt
+python demo/build_assets.py                            # demo/assets/ (16 MB): two M2 checkpoints, DEMAND excerpts, room responses, CC0 examples
 python demo/app.py                                     # http://127.0.0.1:7860
+python demo/app.py --share                             # plus a temporary public Gradio link (about 72 h, no account)
+python demo/build_assets.py --space <dir>              # a self-contained folder to upload as a Hugging Face Space (see demo/README.md)
 ```
 
 ## Kaggle notes

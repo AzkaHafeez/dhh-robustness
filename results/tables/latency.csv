@@ -1,0 +1,6 @@
+model,what,median_ms,q25_ms,q75_ms,iqr_ms,mean_ms,max_ms,n_warmup,n_timed,threads,batch,checkpoint,cpu,python,libraries
+m1,"MFCC (120-d) + SVM, scikit-learn",3.42,3.32,3.89,0.58,4.17,28.00,10,100,1,1,m1_clean_f1,Intel(R) Core(TM) Ultra 7 155H,3.10.11,numpy 2.2.6; scikit-learn 1.7.2; librosa 0.11.0
+m2,"log-mel + 4-block CNN, PyTorch",18.90,18.06,20.57,2.52,19.62,35.87,10,100,1,1,m2_clean_f1,Intel(R) Core(TM) Ultra 7 155H,3.10.11,numpy 2.2.6; torch 2.14.1+cpu; torchaudio 2.11.1+cpu
+m3,"YAMNet embedding + logistic regression, TensorFlow + scikit-learn",40.23,38.53,43.09,4.56,42.00,62.32,10,100,1,1,m3_clean_f1,Intel(R) Core(TM) Ultra 7 155H,3.10.11,numpy 2.2.6; tensorflow 2.22.0; tensorflow-hub 0.16.1; scikit-learn 1.7.2
+m4,"PANNs CNN14 fine-tuned, PyTorch",365.87,359.00,374.68,15.68,368.97,469.74,10,100,1,1,m4_clean_f1,Intel(R) Core(TM) Ultra 7 155H,3.10.11,numpy 2.2.6; torch 2.14.1+cpu; torchaudio 2.11.1+cpu
+denoise,noisereduce spectral gate (non-stationary),43.58,40.69,48.19,7.50,44.79,57.52,10,100,1,1,,Intel(R) Core(TM) Ultra 7 155H,3.10.11,numpy 2.2.6; noisereduce 3.0.3

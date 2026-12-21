@@ -4,7 +4,7 @@
 |---|---|---|---|
 | esc50/ | https://github.com/karolpiczak/ESC-50 | CC BY-NC 3.0 | clean clips, official 5 folds |
 | musan/ (noise, music, speech) | https://www.openslr.org/17/ | CC BY 4.0 | training noise only |
-| demand/ (9 environments, 16 kHz) | https://doi.org/10.5281/zenodo.1227121 | check the Zenodo record (reported inconsistently) | held-out test noise only |
+| demand/ (9 environments, 16 kHz) | https://doi.org/10.5281/zenodo.1227121 | Zenodo record lists CC BY 4.0 (rights field) and CC BY-SA 3.0 (description); the stricter CC BY-SA 3.0 is followed, e.g. for the demo excerpts | held-out test noise only |
 | slr28/ | https://www.openslr.org/28/ | Apache 2.0 | simulated RIRs train, measured RIRs test |
 
 DEMAND environments: DKITCHEN, DLIVING, DWASHING, OHALLWAY, OMEETING, OOFFICE, PSTATION, SPSQUARE, STRAFFIC.
