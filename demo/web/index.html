@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-pins>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearing the Alarm in the Noise</title>
+<meta name="description" content="How well do sound-alert models cope when the real world gets loud? A robustness benchmark for deaf and hard-of-hearing alerts.">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/landing.css">
+<script src="/static/js/prefs.js"></script>
+<script defer src="/static/vendor/lenis.min.js"></script>
+<script type="module" src="/static/js/landing.js"></script>
+</head>
+<body>
+<div class="page">
+
+<nav class="nav frame ticks" aria-label="Main">
+  <a class="brand" href="/" aria-current="page">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 14h2v4h-2zM7 11h2v10h-2zM11 7h2v18h-2zM15 3h2v26h-2zM19 9h2v14h-2zM23 6h2v20h-2zM27 13h2v6h-2z"/></svg>
+    <span>Hearing the Alarm in the Noise</span>
+  </a>
+  <button class="quiet" id="motion" type="button">Animation</button>
+  <a class="btn" href="/presentation">Presentation</a>
+  <a class="btn solid" href="/demo/">Try the demo</a>
+</nav>
+<div class="hatch under-nav"></div>
+
+<main>
+<div class="track" id="dive"><div class="pinned">
+<section class="hero frame ticks" aria-labelledby="title">
+  <div class="stage">
+    <canvas id="dome" aria-hidden="true"></canvas>
+    <p class="pill">CS-245, SEECS NUST</p>
+    <h1 id="title"><span>Hearing the alarm</span> <span>in the noise</span></h1>
+    <p class="lede">How well do sound-alert models cope when the real world gets loud?</p>
+    <div class="actions">
+      <a class="btn solid" href="/presentation">View presentation</a>
+      <a class="btn ticks" href="/demo/">Try the demo</a>
+    </div>
+
+    <div class="listen">
+      <div class="top" aria-live="polite">
+        <p class="heard">A dog barks. The model hears <b id="heard"></b></p>
+        <p class="state" id="state"></p>
+      </div>
+      <div class="bottom">
+        <fieldset class="chips" id="hero-level">
+          <legend class="vh">Street traffic added to the bark</legend>
+          <label><input type="radio" name="hero" value="clean" checked><span>No traffic</span></label>
+          <label><input type="radio" name="hero" value="10"><span>Some traffic</span></label>
+          <label><input type="radio" name="hero" value="0"><span>Traffic as loud as the bark</span></label>
+        </fieldset>
+        <button class="play" id="hero-play" type="button" aria-pressed="false" aria-label="Play this sound">
+          <svg class="start" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10v10H3z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="hatch between"></div>
+
+<section class="fall frame ticks" aria-labelledby="fall-title">
+  <canvas id="ring" aria-hidden="true"></canvas>
+  <dl class="meta">
+    <div><dt>Study</dt><dd>Wang et al., 2020</dd></div>
+    <div><dt>Model</dt><dd>CNN10</dd></div>
+    <div><dt>Test</dt><dd>ESC-50 with tram noise</dd></div>
+  </dl>
+  <h2 id="fall-title">Noise breaks sound classifiers</h2>
+  <figure class="figure">
+    <div class="big"><span id="fall-label">Accuracy when noise is as loud as the sound</span><strong id="fall-value">49.5%</strong></div>
+    <div class="scale" role="img" aria-label="Accuracy: 85.2% clean, 78.5% at 20 dB, 62.7% at 10 dB, 49.5% at 0 dB">
+      <div class="bar" id="fall-bar" style="width:49.5%"></div>
+      <span style="left:49.5%">0 dB</span><span style="left:62.7%">10 dB</span><span style="left:78.5%">20 dB</span><span class="last" style="left:85.2%">85.2% clean</span>
+    </div>
+    <figcaption>Published result: CNN10 on ESC-50 with tram noise (Wang et al., 2020). Not our measurement.</figcaption>
+  </figure>
+</section>
+</div></div>
+<ul class="sources frame" aria-label="Datasets and pretrained models used in our study">
+  <li><b>ESC-50</b><small>test sounds</small></li>
+  <li><b>MUSAN</b><small>training noise</small></li>
+  <li><b>DEMAND</b><small>unseen test noise</small></li>
+  <li><b>OpenSLR</b><small>room echoes</small></li>
+  <li><b>YAMNet</b><small>pretrained model</small></li>
+  <li><b>PANNs</b><small>pretrained model</small></li>
+</ul>
+<div class="hatch"></div>
+
+<div class="track" id="fade"><div class="pinned">
+<section class="clips frame ticks" aria-labelledby="clips-title">
+  <div class="split">
+    <div>
+      <h2 id="clips-title">280 sounds that matter.<br>How many get through?</h2>
+      <p class="about" id="about">Each square is one real test clip: a baby crying, a knock at the door, a siren. It is filled when the model names the sound correctly.</p>
+    </div>
+    <p class="count" aria-live="polite"><strong id="count"></strong><span>of 280 recognised</span></p>
+  </div>
+  <div class="wave"><canvas id="wave" role="img" aria-label="Waveform of a dog bark with traffic noise growing over it"></canvas></div>
+  <div class="grid" id="grid"></div>
+  <p class="key"><span><i class="hit"></i>recognised</span><span><i class="miss"></i>missed</span><span class="far"><i></i>one example, a bark</span><span><i class="noise"></i>traffic over it</span></p>
+  <div class="controls">
+    <fieldset id="level">
+      <legend>Noise level (0 dB is as loud as the sound)</legend>
+      <div class="chips mono">
+        <label><input type="radio" name="level" value="clean"><span>Clean</span></label>
+        <label><input type="radio" name="level" value="20"><span>20 dB</span></label>
+        <label><input type="radio" name="level" value="10"><span>10 dB</span></label>
+        <label><input type="radio" name="level" value="5"><span>5 dB</span></label>
+        <label><input type="radio" name="level" value="0" checked><span>0 dB</span></label>
+        <label><input type="radio" name="level" value="-5"><span>−5 dB</span></label>
+      </div>
+    </fieldset>
+    <fieldset id="model">
+      <legend>Model</legend>
+      <div class="chips">
+        <label><input type="radio" name="model" value="m2_clean" checked><span>Small network</span></label>
+        <label><input type="radio" name="model" value="m2_aug"><span>Small network, trained with noise</span></label>
+        <label><input type="radio" name="model" value="m4_aug"><span>CNN14, trained with noise</span></label>
+      </div>
+    </fieldset>
+  </div>
+  <p class="note">Our measurement: ESC-50 test clips mixed with recorded background noise (DEMAND) that no model heard in training, over five test folds.</p>
+</section>
+</div></div>
+<div class="hatch"></div>
+
+<section class="pair frame ticks" aria-labelledby="pair-title">
+  <header>
+    <h2 id="pair-title">Same bark, same traffic, different training</h2>
+    <p>One small network learned from clean clips only. The other also practised with background noise and room echo.</p>
+  </header>
+  <div class="cards">
+    <article class="card">
+      <h3>Trained on clean clips</h3>
+      <canvas id="ribbon-a" aria-hidden="true"></canvas>
+      <p class="says"><b id="says-a"></b><span class="muted" id="alert-a"></span></p>
+    </article>
+    <button class="play" id="pair-play" type="button" aria-pressed="false" aria-label="Play the bark in traffic">
+      <svg class="start" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10v10H3z"/></svg>
+    </button>
+    <article class="card">
+      <h3>Trained with noise</h3>
+      <canvas id="ribbon-b" aria-hidden="true"></canvas>
+      <p class="says"><b id="says-b"></b><span class="muted" id="alert-b"></span></p>
+    </article>
+  </div>
+</section>
+<div class="hatch"></div>
+
+<nav class="next frame ticks" aria-label="Where next">
+  <a href="/presentation"><b>Presentation</b><span>What we tested, what we found, and what we recommend.</span></a>
+  <a href="/demo/"><b>Demo</b><span>Record or upload a sound, add noise, and see what the models hear.</span></a>
+</nav>
+</main>
+<div class="hatch"></div>
+
+<footer class="frame ticks">
+  <p><b>Azka Hafeez, Khadija Iftikhar</b><br>BSCS-14A, SEECS NUST<br>Instructor: Dr. Muhammad Imran Malik</p>
+  <p>Datasets: ESC-50, MUSAN, DEMAND, OpenSLR SLR28<br>Example bark: felix.blume on Freesound, CC0<br>Traffic noise: DEMAND, CC BY-SA 3.0</p>
+  <p><b>Research prototype, not a safety device.</b><br>Do not rely on it to detect alarms.</p>
+</footer>
+
+</div>
+</body>
+</html>

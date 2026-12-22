@@ -35,3 +35,6 @@ results/logs/*_console.txt
 /report/build/
 /report/node_modules/
 /report/package-lock.json
+
+# design references for the website (other people's artwork)
+/demo/reference/

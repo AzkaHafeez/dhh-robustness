@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presentation: Hearing the Alarm in the Noise</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/deck.css">
+<script src="/static/js/prefs.js"></script>
+<script type="module" src="/static/js/deck.js"></script>
+</head>
+<body>
+<!-- A scene is a 1600 x 900 board. data-steps: how many presses it takes after it appears.
+     data-from / data-to: the steps in which an element shows. data-v: a number read from the data files. -->
+<main id="scenes">
+
+<section class="scene" id="s1" data-section="" aria-label="Title">
+  <div class="board opening">
+    <div class="horizon" aria-hidden="true"></div>
+    <svg class="guides" viewBox="0 0 1600 900" aria-hidden="true">
+      <path d="M452 96V268M1148 96V262M190 430H410M1190 430H1410"/>
+      <circle cx="452" cy="270" r="3"/><circle cx="1188" cy="430" r="3"/>
+      <path class="cross" d="M1141 268h14M1148 261v14M408 430h14M415 423v14"/>
+    </svg>
+    <h1><span>Hearing the alarm</span> <span class="muted">in the noise</span></h1>
+    <p class="lede">How well do sound classifiers hold up as alerts for deaf and hard-of-hearing people?</p>
+    <p class="people"><b>Azka Hafeez, Khadija Iftikhar</b><br>CS-245 Machine Learning, SEECS NUST<br>Instructor: Dr. Muhammad Imran Malik</p>
+  </div>
+</section>
+
+<section class="scene" id="s2" data-section="Question" data-steps="1" data-source="World Health Organization, 2026">
+  <div class="board">
+    <h2 class="count-head"><strong>430 million</strong> people need hearing rehabilitation</h2>
+    <div class="fill col end">
+      <p class="lead">For them, a siren, an alarm or a knock at the door can pass unnoticed.</p>
+      <div data-from="1">
+        <p class="cap">The seven sounds our study treats as critical, as a model sees them: time across, pitch upwards</p>
+        <ul class="tiles" id="tiles"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s3" data-section="Question" data-steps="1" data-source="Google; AbilityNet; Jain 2020; Huang 2023">
+  <div class="board">
+    <h2>Phones and watches already listen for alarms</h2>
+    <div class="fill col">
+      <ul class="thirds">
+        <li><h3>Android</h3><p>Sound Notifications: the phone listens and shows an alert.</p></li>
+        <li><h3>iPhone</h3><p>Sound Recognition does the same. Apple says not to rely on it in an emergency.</p></li>
+        <li><h3>SoundWatch</h3><p>A research app for smartwatches: 81.2% right on 20 sounds, 97.6% on 3 urgent ones.</p></li>
+      </ul>
+      <blockquote data-from="1">
+        <p>“Not there yet”</p>
+        <footer>Title of the study in which 10 deaf and hard-of-hearing people used SoundWatch for three weeks (Huang et al., 2023)</footer>
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s4" data-section="Question" data-steps="1" data-source="Wang et al., 2020">
+  <div class="board">
+    <canvas class="bleed" id="ring" aria-hidden="true"></canvas>
+    <h2 class="narrow">Noise breaks sound classifiers</h2>
+    <figure class="fill col end fallen">
+      <div class="big"><span id="fall-label"></span><strong id="fall-value"></strong></div>
+      <div class="scale" role="img" aria-label="Accuracy: 85.2% clean, 78.5% at 20 dB, 62.7% at 10 dB, 49.5% at 0 dB">
+        <div class="bar" id="fall-bar"></div>
+        <span style="left:49.5%">0 dB</span><span style="left:62.7%">10 dB</span><span style="left:78.5%">20 dB</span><span class="last" style="left:85.2%">clean</span>
+      </div>
+      <figcaption class="cap">Published result: CNN10 on ESC-50 with tram noise (Wang et al., 2020). Not our measurement.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="scene" id="s5" data-section="Question" data-steps="1" data-source="Our review of published work">
+  <div class="board">
+    <h2>No published study measures this for alerts</h2>
+    <div class="fill halves">
+      <div>
+        <p class="lead">Papers report accuracy on clean clips. What a person needs to know is missing:</p>
+        <ul class="plain">
+          <li>How often is a critical sound missed?</li>
+          <li>How often does an alert fire for nothing?</li>
+          <li>And in noise, echo, clipping and overlapping sounds?</li>
+        </ul>
+      </div>
+      <ol class="questions" data-from="1">
+        <li>How fast do models fail as the sound gets worse?</li>
+        <li>What helps more: training with noise, or removing the noise first?</li>
+        <li>Can a model’s confidence be trusted to trigger an alert?</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s6" data-section="Method" data-steps="1" data-source="ESC-50, MUSAN, DEMAND, OpenSLR">
+  <div class="board">
+    <h2>Test noise is never heard in training</h2>
+    <div class="fill split-table">
+      <div class="names"><span></span><span>Clips</span><span>Noise</span><span>Echo</span></div>
+      <div class="side">
+        <h3>Training</h3>
+        <div><p class="folds" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></p><b>Four folds of ESC-50</b><small>1,600 clips, about 10% kept for tuning</small></div>
+        <div><b>MUSAN</b><small><span data-v="counts.noise" data-d="0"></span> noises, <span data-v="counts.music" data-d="0"></span> music tracks, <span data-v="counts.babble" data-d="0"></span> voice mixtures</small></div>
+        <div><b>Simulated rooms</b><small><span data-v="counts.rooms_train" data-d="0"></span> room responses</small></div>
+      </div>
+      <div class="side" data-from="1">
+        <h3>Testing</h3>
+        <div><p class="folds" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="on"></i></p><b>The fifth fold</b><small>400 clips, then rotate until all 2,000 are tested</small></div>
+        <div><b>DEMAND</b><small><span data-v="counts.places" data-d="0"></span> real places, such as a kitchen and a busy street</small></div>
+        <div><b>Real rooms</b><small><span data-v="counts.rooms_test" data-d="0"></span> measured room responses</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s7" data-section="Method" data-steps="4" data-source="Bark: felix.blume, Freesound. Traffic: DEMAND">
+  <div class="board">
+    <h2>We damage each clip in four ways</h2>
+    <div class="fill damage">
+      <ul class="kinds" id="kinds">
+        <li data-kind="clean"><b>Clean</b><small>A dog bark, as recorded</small></li>
+        <li data-kind="noise"><b>Noise</b><small>20 to −5 dB. Here 0 dB: traffic as loud as the bark</small></li>
+        <li data-kind="reverb"><b>Echo</b><small>Short, medium, long. Here a long one</small></li>
+        <li data-kind="clip"><b>Clipping</b><small>Peaks cut at 50% to 8%. Here 8%</small></li>
+        <li data-kind="overlap"><b>Overlap</b><small>A second sound. Here a car horn, equally loud</small></li>
+      </ul>
+      <div class="waves">
+        <p class="cap">Original</p><canvas id="wave-a" aria-hidden="true"></canvas>
+        <p class="cap">What the model gets</p><canvas id="wave-b" aria-hidden="true"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s8" data-section="Method" data-steps="2" data-source="Our experiment">
+  <div class="board">
+    <h2>Four models, three ways to prepare them</h2>
+    <div class="fill col">
+      <div class="matrix" id="matrix">
+        <span></span><h3 data-from="1">Trained on clean clips</h3><h3 data-from="1">Trained with noise and echo</h3><h3 data-from="1">Denoiser put in front</h3>
+      </div>
+      <p class="cap" data-from="2">Each dot is one saved prediction file: 16 test conditions across, 5 folds down. 12 × 16 × 5 = 960 files.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s9" data-section="Method" data-source="Our protocol">
+  <div class="board">
+    <h2>What an alert must get right</h2>
+    <div class="fill col">
+      <dl class="measures">
+        <div><dt>Is the sound named correctly?</dt><dd>Accuracy over 50 classes</dd></div>
+        <div><dt>Are the seven critical sounds caught?</dt><dd>Critical recall</dd></div>
+        <div><dt>Does the right alert fire?</dt><dd>Alert recall</dd></div>
+        <div><dt>Does it stay quiet for other sounds?</dt><dd>False alarms, over 1,720 clips</dd></div>
+        <div><dt>Is “90% sure” right 90% of the time?</dt><dd>Calibration error</dd></div>
+        <div><dt>Is it fast enough?</dt><dd>Time per clip on a laptop CPU</dd></div>
+      </dl>
+      <p class="lead rule">An alert fires when the top guess is a critical sound and the model is at least 50% sure.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s10" data-section="Results" data-steps="1" data-source="Our measurement, 5 test folds">
+  <div class="board">
+    <h2>Every model falls in noise. CNN14 falls least.</h2>
+    <div class="fill stackable">
+      <figure class="col" data-to="0">
+        <p class="cap">Accuracy of the clean-trained models as recorded background noise gets louder</p>
+        <div class="chart" id="snr"></div>
+      </figure>
+      <figure class="halves grids" data-from="1">
+        <div><p class="lead"><span>Small CNN</span><b id="count-a"></b></p><div class="grid" id="grid-a"></div></div>
+        <div><p class="lead"><span>CNN14</span><b id="count-b"></b></p><div class="grid" id="grid-b"></div></div>
+        <figcaption class="cap">The 280 test clips of critical sounds, with noise as loud as the sound (0 dB). Filled: recognised. Hollow: missed. Both trained on clean clips.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s11" data-section="Results" data-steps="2" data-source="Our measurement, 5 test folds">
+  <div class="board">
+    <h2>Training with noise helps. Denoising first hurts.</h2>
+    <div class="fill col">
+      <p class="cap">Accuracy with noise as loud as the sound (0 dB)</p>
+      <div class="chart" id="remedies"></div>
+      <div class="notes">
+        <p data-from="1">Training with noise: <span data-v="gains.min" data-sign></span> to <span data-v="gains.max" data-sign></span> points, on noise the models had never heard. All eight planned tests are significant.</p>
+        <p data-from="2">The denoiser is worst for every model, in all 16 test conditions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s12" data-section="Results" data-steps="2" data-source="Our measurement, 5 test folds">
+  <div class="board">
+    <h2>Confidence breaks in noise, and alerts go missing</h2>
+    <div class="fill stackable">
+      <figure class="col" data-to="0">
+        <p class="cap">Gap between confidence and accuracy at 0 dB, in points. Smaller is better. Clean-trained models.</p>
+        <div class="chart" id="calibration"></div>
+        <div class="notes">
+          <p>Temperature scaling, the usual fix, was tuned on clean clips. In noise it makes all four worse.</p>
+          <p>CNN14 trained with noise is the exception: <span data-v="ece.before"></span> falls to <span data-v="ece.after"></span>.</p>
+        </div>
+      </figure>
+      <figure class="col" data-from="1">
+        <p class="cap">At 0 dB, <span id="alert-who">trained on clean clips</span></p>
+        <div class="halves panels">
+          <div><h3>Critical sounds with no correct alert</h3><div class="chart" id="missed"></div></div>
+          <div><h3>Other sounds that set off an alert</h3><div class="chart" id="false"></div></div>
+        </div>
+        <p>The costly error is the missed alert, not the false alarm.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s13" data-section="Results" data-steps="1" data-source="Our measurement; clips from Freesound">
+  <div class="board">
+    <h2>Real recordings agree, and accuracy costs time</h2>
+    <div class="fill halves panels">
+      <figure class="col">
+        <h3>Accuracy on 38 real recordings</h3>
+        <div class="chart" id="real"></div>
+        <figcaption class="cap">Other people’s recordings, clean-trained models. One clip is worth 3 points, so this is a check, not proof.</figcaption>
+      </figure>
+      <figure class="col" data-from="1">
+        <h3>Time to classify a 5-second clip</h3>
+        <div class="chart" id="latency"></div>
+        <figcaption class="cap">Median on one thread of a laptop CPU, not on a phone.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s14" data-section="Close" data-steps="1" data-source="Our measurement, 5 test folds">
+  <div class="board">
+    <h2>Use CNN14, trained with noise and echo</h2>
+    <div class="fill halves">
+      <div class="col">
+        <p class="hero-number"><strong><span data-v="summary.crit0.aug.3"></span>%</strong><span>of critical sounds recognised in noise as loud as the sound</span></p>
+        <p class="cap">The small CNN trained on clean clips recognises <span data-v="summary.crit0.clean.1"></span>%.</p>
+        <ul class="plain">
+          <li>Set the alert threshold to miss fewer sounds.</li>
+          <li>Do not put a ready-made denoiser in front.</li>
+          <li>Do not trust confidence tuned on clean audio.</li>
+        </ul>
+      </div>
+      <div class="col" data-from="1">
+        <h3>Limits</h3>
+        <ul class="plain">
+          <li>The damage is simulated, on 5-second clips.</li>
+          <li>The 38 real recordings are not our own.</li>
+          <li>We tried one denoiser and did not retrain on its output.</li>
+          <li>No deaf or hard-of-hearing people have tested it.</li>
+          <li>It is a research prototype, not a safety device.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s15" data-section="Close" data-steps="1" data-source="Live, on this laptop">
+  <div class="board">
+    <div class="stackable whole">
+      <div class="col try" data-to="0">
+        <h2>Live demo</h2>
+        <ol class="script">
+          <li><b>Play a dog bark, no noise</b><small>Small CNN hears <span id="d1"></span></small></li>
+          <li><b>Add street traffic at 0 dB</b><small>The same model hears <span id="d2"></span></small></li>
+          <li><b>Switch to the model trained with noise</b><small>It hears <span id="d3"></span></small></li>
+        </ol>
+        <p><a class="btn solid" id="open-demo" href="/demo/">Open the demo</a></p>
+      </div>
+      <div class="opening closing" data-from="1">
+        <div class="horizon" aria-hidden="true"></div>
+        <h2 class="thanks"><span>Thank you.</span> <span class="muted">Questions?</span></h2>
+        <p class="people"><b>Azka Hafeez, Khadija Iftikhar</b><br>Code, results and report: github.com/AzkaHafeez/dhh-robustness<br>Research prototype, not a safety device</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="b1" data-section="Backup" data-source="Our measurement, 5 test folds">
+  <div class="board">
+    <h2>Overlapping sounds hurt most</h2>
+    <div class="fill col">
+      <p class="cap">Accuracy of the clean-trained models</p>
+      <div class="four" id="damages">
+        <div><h3>Clean</h3></div><div><h3>Long echo</h3></div><div><h3>Clipping at 8%</h3></div><div><h3>Second sound, 0 dB</h3></div>
+      </div>
+      <p>Milder clipping, down to 30% of the peak, costs under 5 points.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="b2" data-section="Backup" data-source="Our measurement, 5 test folds">
+  <div class="board">
+    <h2>The denoiser erases steady sounds</h2>
+    <div class="fill col">
+      <p class="cap">CNN14, clean clips: how many of each sound it recognises, without and with the denoiser</p>
+      <div class="chart tight" id="erased"></div>
+      <p>It treats a steady sound as background and removes it. Short sounds such as a knock survive.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="b3" data-section="Backup" data-source="Our measurement, 5 test folds">
+  <div class="board">
+    <h2>Longer training explains only part of the gain</h2>
+    <div class="fill col">
+      <table class="figures">
+        <thead><tr><th scope="col">Small CNN</th><th scope="col">Epochs</th><th scope="col">Clean</th><th scope="col">0 dB</th><th scope="col">−5 dB</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Trained on clean clips</th><td>60</td><td data-v="control.clean.clean"></td><td data-v="control.clean.0"></td><td data-v="control.clean.-5"></td></tr>
+          <tr><th scope="row">Trained on clean clips, as long as the next one</th><td>120</td><td data-v="control.clean120.clean"></td><td data-v="control.clean120.0"></td><td data-v="control.clean120.-5"></td></tr>
+          <tr class="best"><th scope="row">Trained with noise and echo</th><td>120</td><td data-v="control.aug.clean"></td><td data-v="control.aug.0"></td><td data-v="control.aug.-5"></td></tr>
+        </tbody>
+      </table>
+      <div class="notes">
+        <p>At 0 dB, <span data-v="control.fair_gain.0"></span> of the <span data-v="control.gain.0"></span> points remain when both train for 120 epochs.</p>
+        <p>At −5 dB, <span data-v="control.fair_gain.-5"></span> of <span data-v="control.gain.-5"></span> remain. The other models trained equally long either way.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<header class="chrome" id="chrome">
+  <dl class="meta">
+    <div><dt>Section</dt><dd id="at-section"></dd></div>
+    <div><dt>Slide</dt><dd id="at-slide" class="mono"></dd></div>
+    <div><dt>Source</dt><dd id="at-source"></dd></div>
+  </dl>
+  <nav aria-label="Presentation controls">
+    <a class="quiet" href="/">Home</a>
+    <button class="quiet" id="motion" type="button">Animation</button>
+    <button class="quiet" id="overview" type="button" aria-pressed="false">All slides</button>
+    <button class="quiet" id="full" type="button">Full screen</button>
+  </nav>
+  <div class="progress" id="progress" aria-hidden="true"><i></i></div>
+</header>
+<p class="vh" id="say" aria-live="polite"></p>
+</body>
+</html>

@@ -36,7 +36,9 @@ NOISE_SECONDS = 20
 ENVIRONMENTS = ["DKITCHEN", "DLIVING", "DWASHING", "OHALLWAY", "OMEETING", "OOFFICE", "PSTATION", "SPSQUARE",
                 "STRAFFIC"]
 EXAMPLES = ["siren_01.wav", "car_horn_01.wav", "door_wood_knock_01.wav", "dog_01.wav", "keyboard_typing_01.wav"]
-MODELS = ["m2_clean_f1", "m2_aug_f1"]
+MODELS = ["m2_clean_f1", "m2_aug_f1"]      # CNN14 (325 MB) is read from results/checkpoints/ and never packed
+
+
 def write_wav(path, x):
     sf.write(str(path), np.asarray(x, np.float32), SR, subtype="PCM_16")
 
@@ -85,13 +87,16 @@ def build():
 
 
 def space(out):
-    """A flat folder: app.py at the top, assets/, src/ (imports are lazy, so torch-free parts stay unused), configs/default.yaml."""
+    """The demo alone, without the website. A flat folder: app.py at the top, assets/, src/ (imports are lazy, so torch-free parts stay unused), configs/default.yaml."""
     out = Path(out)
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    for name in ("app.py", "requirements.txt", "README.md", "ATTRIBUTION.md"):
+    for name in ("app.py", "ui.py", "spectrogram.py", "requirements.txt", "README.md", "ATTRIBUTION.md",
+                 "static/css/tokens.css", "static/css/demo.css"):
+        (out / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(HERE / name, out / name)
+    shutil.copytree(HERE / "static" / "fonts", out / "static" / "fonts")
     shutil.copytree(ASSETS, out / "assets")
     shutil.copytree(ROOT / "src", out / "src", ignore=shutil.ignore_patterns("__pycache__"))   # a few hundred KB
     (out / "configs").mkdir()

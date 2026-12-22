@@ -1,26 +1,33 @@
-"""Gradio demo (T11, O4): upload a clip, damage it the way the benchmark does, watch the spectrogram and prediction.
+"""Project website and live demo (T11, O4).
 
-    python demo/app.py                 # local, http://127.0.0.1:7860
-    python demo/app.py --share         # plus a temporary public Gradio link (about 72 h, no account needed)
+    python demo/app.py                 # the whole site, http://127.0.0.1:7860
+    python demo/app.py --share         # the Gradio demo alone, plus a temporary public link (about 72 h, no account)
 
-Model: the M2 log-mel CNN (fold 1), clean-trained (condition a) or trained with noise + reverb augmentation
-(condition b). The confidence is temperature-scaled with T fitted on that model's validation split (RQ3).
+/ is the landing page, /presentation the talk (both hand-written pages in demo/web/), /demo the Gradio demo (ui.py):
+upload a clip, damage it the way the benchmark does, watch the alert, the prediction and the spectrogram.
+
+Models (all fold 1): the M2 log-mel CNN, clean-trained (condition a) or trained with noise + reverb augmentation
+(condition b), and the recommended M4 (PANNs CNN14, condition b) when its 325 MB checkpoint is in results/checkpoints/.
+The confidence is temperature-scaled with T fitted on that model's validation split (RQ3).
 Damage is applied in the order a real recording gets it: room reverberation (measured responses, unseen in
 training), background noise (DEMAND, unseen in training), microphone clipping, then the optional denoiser
 (condition c). Everything comes from demo/assets/ (python demo/build_assets.py); in the full repository it
 falls back to data/ and results/. A research prototype, not a safety device.
 """
 import json
+import os
 import sys
+import threading
 from functools import lru_cache
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE if (HERE / "src").is_dir() else HERE.parent      # Space folder (flat) or the repository
 ASSETS = HERE / "assets"
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(HERE)]
 
 from src.corrupt import add_noise_snr, add_reverb, hard_clip  # noqa: E402
 from src.data.real_world import loudest_window  # noqa: E402
@@ -32,7 +39,8 @@ CFG = load_config()
 ENVIRONMENTS = {"kitchen": "DKITCHEN", "living room": "DLIVING", "laundry": "DWASHING", "hallway": "OHALLWAY",
                 "meeting room": "OMEETING", "office": "OOFFICE", "train station": "PSTATION",
                 "public square": "SPSQUARE", "street traffic": "STRAFFIC"}
-MODELS = {"M2 CNN, trained with noise + reverb (b)": "m2_aug_f1", "M2 CNN, clean-trained (a)": "m2_clean_f1"}
+MODELS = {"Small CNN, trained on clean clips": "m2_clean_f1", "Small CNN, trained with noise": "m2_aug_f1",
+          "CNN14, trained with noise (recommended)": "m4_aug_f1"}
 REVERB = ["none", "short", "medium", "long"]
 CLIPPING = ["none", "0.5", "0.3", "0.15", "0.08"]
 
@@ -56,22 +64,56 @@ def class_names():
     return labels()[0]
 
 
-@lru_cache(maxsize=2)
+SETUP = "Demo files are missing. In the project folder run: python demo/build_assets.py"
+_loading = threading.Lock()
+
+
+def checkpoint(tag):
+    path = asset(f"{tag}.pt") or results_dir() / "checkpoints" / f"{tag}.pt"
+    return path if path.exists() else None
+
+
+def available_models():
+    """The names in MODELS that can run here: the checkpoint exists, and for CNN14 also torchlibrosa."""
+    from importlib.util import find_spec
+    return [name for name, tag in MODELS.items()
+            if checkpoint(tag) and (tag.startswith("m2") or find_spec("torchlibrosa"))]
+
+
+@lru_cache(maxsize=len(MODELS))
+def _load_model(tag):
+    path = checkpoint(tag)
+    if path is None:
+        raise FileNotFoundError(SETUP)
+    temps = json.loads(asset("temps.json").read_text()) if asset("temps.json") else {}
+    val = results_dir() / "val" / f"{tag}.npz"
+    if tag in temps:
+        T = temps[tag]
+    elif val.exists():
+        d = np.load(val)
+        T = fit_temperature(d["logprobs"], d["y"])
+    else:
+        raise FileNotFoundError(SETUP)
+    if tag.startswith("m4"):
+        from src.models.panns_ft import PannsPredictor as Predictor
+    else:
+        from src.models.cnn import CNNPredictor as Predictor
+    return Predictor.load(path, name=tag), T, tag
+
+
 def load_model(tag="m2_aug_f1"):
-    """-> (predictor, temperature, tag). Falls back to the clean model if the augmented one is absent."""
-    from src.models.cnn import CNNPredictor
-    for t in (tag, "m2_clean_f1"):
-        ckpt = asset(f"{t}.pt") or results_dir() / "checkpoints" / f"{t}.pt"
-        if not ckpt.exists():
-            continue
-        T = 1.0
-        if asset("temps.json"):
-            T = json.loads(asset("temps.json").read_text()).get(t, 1.0)
-        elif (results_dir() / "val" / f"{t}.npz").exists():
-            d = np.load(results_dir() / "val" / f"{t}.npz")
-            T = fit_temperature(d["logprobs"], d["y"])
-        return CNNPredictor.load(ckpt, name=t), T, t
-    raise SystemExit(f"no M2 checkpoint in {ASSETS} or {results_dir() / 'checkpoints'}: run demo/build_assets.py")
+    """-> (predictor, temperature, tag). Loaded once; a second caller waits instead of loading it again."""
+    with _loading:
+        return _load_model(tag)
+
+
+def warm_up():
+    """Loads every model and runs it once, so that the first click in a talk is as fast as the others."""
+    x = np.random.default_rng(0).normal(0, .1, N).astype(np.float32)
+    for name in available_models():
+        process((SR, x), model_name=name)
+    from spectrogram import mel_db
+    mel_db(x, SR, CFG["logmel"])
 
 
 def to_clip(audio):
@@ -120,38 +162,12 @@ def room_response(rt60_bin):
     return load_audio(data_dir() / g.iloc[len(g) // 2].path, SR)
 
 
-def logmel_figure(x, title):
-    import librosa
-    import librosa.display
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    lm = CFG["logmel"]
-    mel = librosa.feature.melspectrogram(y=x, sr=SR, n_fft=lm["n_fft"], hop_length=lm["hop"], n_mels=lm["n_mels"])
-    fig, ax = plt.subplots(figsize=(6, 2.6))
-    librosa.display.specshow(librosa.power_to_db(mel, ref=1.0, top_db=None), sr=SR, hop_length=lm["hop"],
-                             x_axis="time", y_axis="mel", ax=ax, vmin=-60, vmax=30, cmap="magma")
-    ax.set_title(title, fontsize=10, loc="left")
-    fig.tight_layout()
-    plt.close(fig)
-    return fig
-
-
-def alert_text(top, tau=None):
-    """Alert card (D2): fires when the top-1 class is critical and its calibrated probability >= tau."""
-    _, critical_classes, default_tau = labels()
-    tau = default_tau if tau is None else tau
+def decide(top, tau=None):
+    """The alert rule (D2): it fires when the top-1 class is critical and its calibrated probability >= tau."""
+    _, critical, default_tau = labels()
     name, p = top[0]
-    critical = name in critical_classes
-    label = name.replace("_", " ")
-    note = ("\n\n<sub>clock alarm stands in for fire and smoke alarms, which ESC-50 does not contain</sub>"
-            if name == "clock_alarm" else "")
-    if critical and p >= tau:
-        return f"### ALERT: {label} detected\ncritical sound, calibrated confidence {p:.0%}{note}"
-    if critical:
-        return (f"### No alert\npossible {label}, but confidence {p:.0%} is below the alert threshold "
-                f"{tau:.0%}{note}")
-    return f"### No alert\nmost likely: {label} ({p:.0%}), not a critical sound"
+    tau = default_tau if tau is None else tau
+    return {"sound": name, "p": p, "tau": tau, "critical": name in critical, "fires": name in critical and p >= tau}
 
 
 def corrupt(clean, environment="street traffic", snr_db=0.0, add_noise=True, reverb="none", clipping="none",
@@ -176,67 +192,84 @@ def corrupt(clean, environment="street traffic", snr_db=0.0, add_noise=True, rev
 
 def process(audio, environment="street traffic", snr_db=0.0, add_noise=True, seed=0, model=None,
             reverb="none", clipping="none", denoise=False, model_name=None):
-    """-> (before figure, after figure, (sr, damaged audio), {class: probability} top 5, alert markdown)."""
+    """Runs one model on a clip before and after the damage.
+
+    -> clean, heard     the two 5-second clips (16 kHz)
+       before, after    calibrated probabilities of the 50 classes for each
+       top              the five likeliest classes after the damage, [(name, probability)]
+       alert            what decide() says about them
+       what, tag, T     description of the damage, model and temperature
+    """
     if audio is None:
-        raise ValueError("upload or record a clip first")
+        raise ValueError("Upload or record a sound first.")
     predictor, T, tag = model or load_model(MODELS.get(model_name, "m2_aug_f1"))
     clean = to_clip(audio)
-    x, what = corrupt(clean, environment, snr_db, add_noise, reverb, clipping, denoise, seed)
-    probs = apply_temperature(predictor.predict(x[None])[1], T)[0]
-    names = class_names()
-    order = np.argsort(probs)[::-1][:5]
-    top = [(names[i], float(probs[i])) for i in order]
-    return (logmel_figure(clean, "input (5 s, 16 kHz)"), logmel_figure(x, what), (SR, x),
-            {n.replace("_", " "): p for n, p in top}, alert_text(top) + f"\n\n<sub>model {tag}, T = {T:.2f}</sub>")
+    if not np.any(clean):
+        raise ValueError("This recording is silent. Check the microphone, or choose an example.")
+    heard, what = corrupt(clean, environment, snr_db, add_noise, reverb, clipping, denoise, seed)
+    before, after = (dict(zip(class_names(), map(float, p)))
+                     for p in apply_temperature(predictor.predict(np.stack([clean, heard]))[1], T))
+    top = sorted(after.items(), key=lambda kv: -kv[1])[:5]
+    return {"clean": clean, "heard": heard, "before": before, "after": after, "top": top, "alert": decide(top),
+            "what": what, "tag": tag, "T": T}
 
 
-def build_ui():
+def build_ui(site=False):
+    """The Gradio page and its look. site: part of the website, so it links back to the other pages."""
+    import ui
+    return ui.build(SimpleNamespace(**globals()), site)
+
+
+def create_app(port=7860):
+    """The full site: two static pages, their assets, and the Gradio demo mounted at /demo."""
+    os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")      # the site must work offline
     import gradio as gr
-    with gr.Blocks(title="Hearing the Alarm in the Noise") as ui:
-        gr.Markdown("# Hearing the Alarm in the Noise\nUpload or record a sound, then add the kinds of damage a phone "
-                    "hears in real life: room echo, background noise the model never heard in training, and "
-                    "microphone clipping. Watch the spectrogram and the prediction change. "
-                    "*A research prototype, not a safety device.*")
-        with gr.Row():
-            with gr.Column():
-                audio = gr.Audio(sources=["upload", "microphone"], type="numpy", label="sound (loudest 5 s used)")
-                model = gr.Dropdown(list(MODELS), value=list(MODELS)[0], label="model")
-                with gr.Row():
-                    add_noise = gr.Checkbox(value=True, label="add noise")
-                    environment = gr.Dropdown(list(ENVIRONMENTS), value="street traffic",
-                                              label="background noise (DEMAND)")
-                snr = gr.Slider(-5, 20, value=0, step=5, label="signal-to-noise ratio (dB): lower is noisier")
-                with gr.Row():
-                    reverb = gr.Dropdown(REVERB, value="none", label="room reverberation (RT60 bin)")
-                    clipping = gr.Dropdown(CLIPPING, value="none", label="clipping (fraction of peak)")
-                denoise = gr.Checkbox(value=False, label="denoiser first (spectral gating)")
-                run = gr.Button("Classify", variant="primary")
-            with gr.Column():
-                alert = gr.Markdown()
-                label = gr.Label(num_top_classes=5, label="top 5 (calibrated)")
-                heard = gr.Audio(label="what the model hears", type="numpy")
-        with gr.Row():
-            before, after = gr.Plot(label="before"), gr.Plot(label="after")
-        examples = sorted((ASSETS / "examples").glob("*.wav")) if (ASSETS / "examples").is_dir() else []
-        if examples:
-            gr.Examples([[str(p)] for p in examples], inputs=[audio], label="example clips (CC0, see ATTRIBUTION.md)")
+    import ui
+    from fastapi import FastAPI
+    from fastapi.responses import FileResponse
+    from fastapi.staticfiles import StaticFiles
+    site = FastAPI(title="Hearing the Alarm in the Noise", docs_url=None, redoc_url=None, openapi_url=None)
 
-        def ui_process(audio, model_name, environment, snr_db, add_noise, reverb, clipping, denoise):
-            return process(audio, environment, snr_db, add_noise, reverb=reverb, clipping=clipping,
-                           denoise=denoise, model_name=model_name)
+    class Fresh(StaticFiles):
+        """no-cache: the browser asks whether a file changed, so an edit shows up on a normal reload."""
+        def file_response(self, *args, **kwargs):
+            response = super().file_response(*args, **kwargs)
+            response.headers["Cache-Control"] = "no-cache"
+            return response
 
-        inputs = [audio, model, environment, snr, add_noise, reverb, clipping, denoise]
-        outputs = [before, after, heard, label, alert]
-        run.click(ui_process, inputs, outputs)
-        for control in (model, environment, snr, add_noise, reverb, clipping, denoise):
-            control.change(lambda *a: ui_process(*a) if a[0] is not None else gr.skip(), inputs, outputs)
-    return ui
+    site.mount("/static", Fresh(directory=HERE / "static"), name="static")
+
+    def page(name):
+        return lambda: FileResponse(HERE / "web" / name, headers={"Cache-Control": "no-cache"})
+
+    for route, name in {"/": "index.html", "/presentation": "presentation.html"}.items():
+        site.add_api_route(route, page(name), methods=["GET", "HEAD"])
+    site.add_api_route("/favicon.ico", lambda: FileResponse(HERE / "static" / "favicon.svg", media_type="image/svg+xml"))
+    site.add_api_route("/manifest.json", lambda: {"name": "Hearing the Alarm in the Noise", "icons": [
+        {"src": "/static/favicon.svg", "type": "image/svg+xml", "sizes": "any"}]})      # Gradio's page asks for it here
+    # root_path: without it Gradio 6.33 leaves /demo out of the audio URLs its events return, and the players stay empty
+    return gr.mount_gradio_app(site, build_ui(site=True), path="/demo", root_path="/demo", server_name="127.0.0.1",
+                               server_port=port, footer_links=[], run_history=False, ssr_mode=False, **ui.look())
+
+
+def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--share", action="store_true",
+                    help="the demo alone, with a temporary public link through Gradio's share servers")
+    ap.add_argument("--port", type=int, default=None)
+    args = ap.parse_args()
+    if args.share or os.environ.get("SPACE_ID"):        # a public link or a Hugging Face Space: just the demo
+        import ui
+        build_ui().launch(share=args.share, server_port=args.port, footer_links=[], **ui.look())
+        return
+    import uvicorn
+    port = args.port or 7860
+    site = create_app(port)
+    threading.Thread(target=warm_up, daemon=True).start()
+    print(f"Hearing the Alarm in the Noise: http://127.0.0.1:{port}   (Ctrl+C to stop)", flush=True)
+    uvicorn.run(site, host="127.0.0.1", port=port, log_level="warning")
 
 
 if __name__ == "__main__":
-    import argparse
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--share", action="store_true", help="temporary public link through Gradio's share servers")
-    ap.add_argument("--port", type=int, default=None)
-    args = ap.parse_args()
-    build_ui().launch(share=args.share, server_port=args.port)
+    main()

@@ -21,12 +21,16 @@ questions) and shorten slide 6. Speaker notes with the numbers' sources are insi
 | 14 | Recommendation and limits | CNN14 + augmentation; not a safety device | 1:15 |
 
 ## Demo script (rehearse it; it takes under two minutes)
-1. `python demo/app.py`, open http://127.0.0.1:7860 (or run with `--share` for a temporary public link).
-2. Click `dog_01.wav`, model "M2 CNN, clean-trained (a)", untick "add noise", Classify: dog 95%, alert fires.
-3. Tick "add noise", street traffic, 0 dB, Classify: train 45%, no alert. Point at the two spectrograms.
-4. Switch the model to "trained with noise + reverb (b)": dog 95% again.
-5. Do not use `siren_01.wav` live: M2 mislabels that clip (chirping birds) even without noise.
-6. Fallback if audio or the browser fails: the screenshot on slide 13.
+1. Before the talk: `python demo/app.py`, wait about 15 seconds, open http://127.0.0.1:7860/presentation (or /demo).
+2. Button "1 Clean bark": dog 95%, the alert fires.
+3. Button "2 Add traffic": street traffic at 0 dB; train 45%, no alert. Point at the two spectrograms.
+4. Button "3 Noise-trained": same noise, the model trained with noise; dog 95% again.
+5. Do not use the siren example live: all three models misread that clip, even without noise.
+6. Fallback if audio or the browser fails: the screenshot on slide 13 of `final.pptx`.
+
+## Talking from the website instead of `final.pptx`
+The web deck at `/presentation` has the same content in 15 slides and 3 backups. The demo is slide 15; "Back to the
+presentation" returns to the thank-you. Keys are in `demo/README.md`. The slide numbers in this file are those of `final.pptx`.
 
 ## Likely questions
 - Why is the denoiser so bad? It removes steady textures, and the classifier never saw denoised audio (slide 8; limit stated).

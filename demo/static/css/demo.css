@@ -1,0 +1,123 @@
+/* The demo page: Gradio's components in the site's look. Loaded after tokens.css, inside Gradio's page.
+   Gradio puts its own rules on the same elements, so ours start at .gradio-container. */
+.gradio-container { width: 100% !important; max-width: 1760px !important; margin: 0 auto !important; padding: var(--gutter) !important; background: var(--page); font-size: 1rem; }
+/* Gradio puts its own prefix on rules inside @media, so they cannot reach .main: these steps from 0 to full at 720px do the same. */
+.gradio-container .main { max-width: none !important; padding: clamp(0px, (100vw - 720px) * 99, 16px) clamp(0px, (100vw - 720px) * 99, 32px) !important; }
+.gradio-container h1, .gradio-container h2 { margin: 0; font-weight: 400; letter-spacing: -.02em; line-height: 1.15; color: var(--text); }
+.gradio-container h2 { font-size: 1.375rem; }
+.gradio-container .frame { border: 1px solid var(--line); background: var(--panel); overflow: visible; }
+.gradio-container .frame .frame { border: 0 !important; padding: 0 !important; background: none !important; }      /* Gradio repeats the class on an inner element */
+.gradio-container .frame .frame::before { display: none !important; }
+.solo { font-size: 2.25rem; padding: .5rem 0; }
+
+.nav { display: flex; align-items: center; gap: 1rem; min-height: 60px; padding: .5rem .625rem .5rem 1.25rem; }
+.nav a { color: var(--text) !important; text-decoration: none !important; }
+.brand { display: flex; align-items: center; gap: .75rem; margin-right: auto; font-weight: 500; font-size: 1.0625rem; }
+.brand svg { width: 1.75rem; height: 1.75rem; }
+.nav .btn { min-height: 2.5rem; padding-inline: 1.1rem; font-size: .9375rem; }
+
+/* Controls */
+#columns { align-items: flex-start; }
+.controls { padding: 1.125rem 1.25rem !important; gap: .875rem !important; }
+.presets { gap: .5rem !important; }
+.presets button { min-width: 0 !important; flex: 1 1 8rem; min-height: 3rem; padding: .5rem .4rem; border: 1px solid var(--line); font-weight: 500; font-size: .9375rem; line-height: 1.2; white-space: pre-wrap; }
+.presets button:active { background: var(--text); color: #111; }
+.controls .form { border: 0; background: none; gap: 1rem; overflow: visible; }
+.controls fieldset, .controls .block { overflow: visible; }
+.controls [data-testid="block-info"], .controls .block > label > span:first-child { font-size: .9375rem; color: var(--muted); margin-bottom: .5rem; }
+.controls fieldset .wrap { gap: .4rem; }
+.controls fieldset label { padding: .4rem .7rem; border: 1px solid var(--line) !important; border-radius: 99px; box-shadow: none; cursor: pointer; font-size: .9375rem; }
+.controls fieldset label span { margin-left: 0; }
+.controls fieldset input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.controls fieldset label:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+.chips-row .wrap { gap: .3rem !important; }
+.chips-row label { padding-inline: .6rem !important; }
+.segments .wrap { gap: 0 !important; flex-wrap: nowrap !important; }
+.segments label { flex: 1 1 0; justify-content: center; border-radius: 0 !important; padding: .55rem .25rem !important; margin-left: -1px; font-family: var(--mono); font-size: .875rem !important; white-space: nowrap; }
+.segments label:first-child { margin-left: 0; }
+.stacked .wrap { flex-direction: column; gap: 0 !important; }
+.stacked label { width: 100%; border-radius: 0 !important; margin-top: -1px; padding: .5rem .9rem !important; }
+.gradio-container .controls .gr-accordion { overflow: hidden !important; }
+.controls .label-wrap { font-size: .9375rem; color: var(--text); padding: .25rem 0; }
+.note { padding: .75rem 1rem; border-left: 2px solid var(--tick); color: var(--text); }
+
+/* Gradio's player as one line: play, waveform */
+.gradio-container .component-wrapper { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 1rem; padding: .25rem 0; }
+.gradio-container .component-wrapper .controls { order: -1; display: block; padding: 0 !important; margin: 0; width: auto; }
+.component-wrapper :is(.timestamps, .control-wrapper, .settings-wrapper, .rewind, .skip, .subtitle-display) { display: none !important; }
+.component-wrapper .play-pause-wrapper { display: block; }
+.gradio-container .play-pause-button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--text); color: #111; fill: #111; stroke: #111; }
+.gradio-container .play-pause-button svg { width: 1.125rem; height: 1.125rem; fill: #111; stroke: #111; }
+.gradio-container :is(#own, #heard) > label { position: static; display: block; padding: 0; border: 0; background: none; font-size: .9375rem; color: var(--muted); }
+.gradio-container :is(#own, #heard) > label span { display: none; }
+#own .icon-button-wrapper { display: none; }
+#own .source-selection { justify-content: flex-start; gap: .4rem; height: auto; padding: .5rem 0 0; border: 0; }
+#own .source-selection button { display: flex; align-items: center; gap: .5rem; width: auto; height: auto; padding: .35rem .8rem; border: 1px solid var(--line); color: var(--text); font-size: .9375rem; }
+#own .source-selection button::after { content: "Upload a sound"; }
+#own .source-selection button:last-child::after { content: "Record"; }
+#own .source-selection svg { width: 1.125rem; height: 1.125rem; }
+#own button.wrap, #own .upload-container { min-height: 5rem; }
+
+/* Results. They dim while a new one is computed. */
+#results > * { transition: opacity .15s; }
+.busy #results > * { opacity: .45; }
+#results { gap: 1rem; }
+#results .frame { padding: 1.125rem 1.5rem; }
+.alert { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1.5rem; min-height: 7.25rem; }
+.alert svg { width: 5.5rem; height: 5.5rem; fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.alert p { margin: 0; }
+.alert .title { font-size: clamp(2.25rem, 4vw, 3.75rem); line-height: 1; letter-spacing: -.035em; color: var(--text); }
+.alert .why { margin-top: .6rem; font-size: 1.25rem; line-height: 1.35; color: var(--text); }
+.alert .trust { margin-top: .25rem; font-size: .9375rem; color: var(--muted); }
+#alert:has(.fires) { border-color: var(--alert); background: linear-gradient(90deg, rgba(255, 107, 94, .16), rgba(255, 107, 94, .05)); }
+.fires svg { stroke: var(--alert); }
+
+.top header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1.5rem; }
+.key { display: flex; gap: 1.5rem; margin: 0; font-size: .9375rem; color: var(--muted); }
+.key i { display: inline-block; width: 1.25rem; margin-right: .5rem; vertical-align: .15em; }
+.key .now i { height: .625rem; background: var(--text); }
+.key .was i { height: .25rem; background: #85888B; }
+.top ul { list-style: none; margin: .75rem 0 0; padding: 0; }
+.top li { display: grid; grid-template-columns: 11rem 1fr; align-items: center; min-height: 2.25rem; margin: 0; border-top: 1px solid var(--line); }
+.top .name { font-size: 1.0625rem; color: var(--text); }
+.top .name::first-letter { text-transform: uppercase; }
+.pair { display: grid; gap: 2px; padding: .25rem 0; }
+.pair > span { display: flex; align-items: center; gap: .625rem; padding-right: 5rem; font-size: .9375rem; line-height: 1.2; }
+.pair i { min-width: 2px; border-radius: 0 4px 4px 0; transition: width .35s; }
+.pair b { flex: none; margin-right: -5rem; min-width: 4.4rem; font-weight: 500; color: var(--text); }
+.pair .now i { height: .625rem; background: var(--text); }
+.pair .was i { height: .25rem; background: #85888B; }
+.pair .was b { font-weight: 400; font-size: .8125rem; line-height: 1; color: var(--muted); }
+
+.spectra { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.spectra figure { margin: 0; min-width: 0; }
+.spectra figcaption span { font-size: .9375rem; color: var(--muted); }
+.spectra .plot { position: relative; margin: .6rem 0 0 3.25rem; }
+.spectra img { display: block; width: 100%; height: clamp(100px, 15vh, 190px); image-rendering: auto; margin: 0; }
+.spectra .pitch { position: absolute; right: 100%; top: 0; bottom: 1.5rem; }
+.spectra .pitch span { position: absolute; right: .5rem; transform: translateY(50%); font: .75rem/1 var(--mono); color: var(--muted); white-space: nowrap; }
+.spectra .time { display: flex; justify-content: space-between; height: 1.5rem; padding-top: .4rem; font: .75rem/1 var(--mono); color: var(--muted); }
+
+.foot { padding: .5rem 0 0; font-size: .9375rem; color: var(--muted); }
+.foot b { color: var(--text); font-weight: 500; }
+.setup { padding: 2rem; }
+.setup p { margin-top: .75rem; font-size: 1.125rem; }
+footer { display: none !important; }
+
+@media (max-width: 1200px) {
+  .segments label { font-size: .8125rem !important; padding-inline: .1rem !important; letter-spacing: -.04em; }
+}
+@media (max-width: 720px) {
+  .nav { gap: .5rem; padding-left: .9rem; }
+  .brand span { display: none; }
+  .nav .btn { padding-inline: .65rem; font-size: .875rem; white-space: nowrap; }
+  .controls, #results .frame { padding: 1.125rem !important; }
+  #columns { flex-direction: column; }
+  #columns > * { width: 100%; min-width: 0 !important; }
+  .nav .home { display: none; }
+  .segments label { font-size: .75rem !important; padding-inline: .1rem !important; letter-spacing: -.04em; }
+  .alert { grid-template-columns: 1fr; gap: .75rem; }
+  .alert svg { width: 3.5rem; height: 3.5rem; }
+  .top li { grid-template-columns: 1fr; padding: .5rem 0; }
+  .spectra { grid-template-columns: 1fr; }
+}

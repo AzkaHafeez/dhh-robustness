@@ -97,14 +97,16 @@ python report/build_report.py     # report/report.md and report/report.docx (Wor
 python report/slides/slide_data.py && node report/slides/build_deck.js   # report/slides/final.pptx (needs pptxgenjs; see the header of build_deck.js)
 ```
 
-### Demo
+### Website and demo
 ```
 pip install -r demo/requirements.txt
 python demo/build_assets.py                            # demo/assets/ (16 MB): two M2 checkpoints, DEMAND excerpts, room responses, CC0 examples
-python demo/app.py                                     # http://127.0.0.1:7860
-python demo/app.py --share                             # plus a temporary public Gradio link (about 72 h, no account)
+python demo/build_site_data.py                         # demo/static/data/ (in git): the numbers and charts of the pages
+python demo/app.py                                     # http://127.0.0.1:7860: landing page, /presentation and /demo; works offline
+python demo/app.py --share                             # the demo alone, plus a temporary public Gradio link (about 72 h, no account)
 python demo/build_assets.py --space <dir>              # a self-contained folder to upload as a Hugging Face Space (see demo/README.md)
 ```
+Install steps for Windows, Mac and Linux, and the keys for the talk: `demo/README.md`.
 
 ## Kaggle notes
 - Notebooks in `notebooks/` only call `src/`. Attach the private dataset `dhh-data`, turn internet on,

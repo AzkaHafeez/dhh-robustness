@@ -18,7 +18,8 @@ T, M = ROOT / "results" / "tables", ["m1", "m2", "m3", "m4"]
 SNRS = ["20", "10", "5", "0", "-5"]
 
 
-def main():
+def collect():
+    """-> every number the slides and the website show, as one dictionary."""
     s = pd.read_csv(T / "condition_summary.csv", dtype={"level": str}).set_index(["model", "cond", "kind", "level"])
 
     def acc(m, c, k, l, met="accuracy_mean"):
@@ -60,9 +61,13 @@ def main():
     out["perclass"] = [[c.replace("_", " "), round(100 * float(x)), round(100 * float(y))] for c, x, y in zip(cls, a, b)]
     ctl = pd.read_csv(T / "stats.csv")
     out["has_control"] = bool((ctl.family == "m2_control").any())
+    return out
+
+
+def main():
     dest = ROOT / "report" / "build"
     dest.mkdir(exist_ok=True)
-    (dest / "slide_data.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (dest / "slide_data.json").write_text(json.dumps(collect(), indent=1), encoding="utf-8")
     print("-> report/build/slide_data.json")
 
 

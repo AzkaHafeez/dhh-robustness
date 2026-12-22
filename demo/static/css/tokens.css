@@ -1,0 +1,77 @@
+/* Shared by every page: fonts, colours, frames, buttons. */
+@font-face { font-family: "Space Grotesk"; src: url("/static/fonts/space-grotesk.woff2") format("woff2"); font-weight: 300 700; font-display: block; }
+@font-face { font-family: "JetBrains Mono"; src: url("/static/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: block; }
+
+:root {
+  --page: #0B0C0C;
+  --panel: #171818;
+  --raised: #212221;
+  --text: #F2F2EF;
+  --muted: #9A9C9F;
+  --signal: #A8F59A;      /* a recognised sound */
+  --signal-deep: #20321C;
+  --alert: #FF6B5E;       /* a fired alert, nothing else */
+  --line: rgba(255, 255, 255, .12);
+  --tick: rgba(255, 255, 255, .55);
+  --sans: "Space Grotesk", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --gutter: clamp(.625rem, 1.4vw, 1.25rem);
+  --pad: clamp(1.25rem, 4vw, 4rem);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--page); color: var(--text); color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 1.0625rem/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, dl, dd, figure, fieldset { margin: 0; padding: 0; border: 0; }
+h1, h2 { font-weight: 400; line-height: 1; letter-spacing: -.035em; text-wrap: balance; }
+canvas { display: block; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* A framed panel: hairline border with brighter corner ticks */
+.frame { position: relative; border: 1px solid var(--line); background: var(--panel); }
+.ticks::before {
+  content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 3;
+  --t: linear-gradient(var(--tick), var(--tick));
+  background: var(--t) 0 0 / 7px 1px, var(--t) 0 0 / 1px 7px, var(--t) 100% 0 / 7px 1px, var(--t) 100% 0 / 1px 7px,
+              var(--t) 0 100% / 7px 1px, var(--t) 0 100% / 1px 7px, var(--t) 100% 100% / 7px 1px, var(--t) 100% 100% / 1px 7px;
+  background-repeat: no-repeat;
+}
+.hatch { height: 14px; background: repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 5px); }
+
+.btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .5rem 1.6rem;
+  border: 1px solid var(--line); background: transparent; color: var(--text); text-decoration: none; font-weight: 500; font-size: 1rem;
+  cursor: pointer; transition: background-color .15s, border-color .15s;
+}
+.btn:hover { border-color: var(--tick); background: rgba(255, 255, 255, .05); }
+.btn.solid { background: var(--text); border-color: var(--text); color: #111; }
+.btn.solid:hover { background: #fff; }
+
+.play {
+  flex: none; display: grid; place-items: center; width: 2.875rem; height: 2.875rem; padding: 0; border: 3px solid var(--panel); border-radius: 50%;
+  background: var(--text); color: #111; box-shadow: 0 0 0 1px var(--tick); cursor: pointer;
+}
+.play:hover { background: #fff; }
+.play svg { width: 1rem; height: 1rem; fill: currentColor; }
+.play .stop, .play[aria-pressed="true"] .start { display: none; }
+.play[aria-pressed="true"] .stop { display: block; }
+
+/* One choice from a few: real radio buttons, drawn as chips */
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chips label { position: relative; }
+.chips input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.chips span { display: block; padding: .4rem .95rem; border: 1px solid var(--line); border-radius: 99px; font-size: .9375rem; color: var(--muted); transition: color .15s, border-color .15s; }
+.chips input:hover + span { color: var(--text); border-color: var(--tick); }
+.chips input:checked + span { color: #111; background: var(--text); border-color: var(--text); }
+.chips input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 3px; }
+
+.quiet { padding: .5rem .75rem; border: 0; background: none; color: var(--muted); font-size: .9375rem; cursor: pointer; }
+.quiet:hover { color: var(--text); }
+
+html:not(.motion) *, html:not(.motion) *::before, html:not(.motion) *::after { transition: none !important; animation: none !important; }
