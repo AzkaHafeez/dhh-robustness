@@ -5,6 +5,27 @@ CS-245 Machine Learning, SEECS-NUST. Azka Hafeez and Khadija Iftikhar.
 
 This is a research prototype, not a safety device.
 
+## Project Overview
+
+This project investigates how environmental sound classification models perform under challenging acoustic conditions, with a focus on important auditory alerts for deaf and hard-of-hearing individuals.
+
+The study compares four machine learning models:
+
+| Model | Architecture |
+|---|---|
+| M1 | Support Vector Machine (SVM) |
+| M2 | Convolutional Neural Network (CNN) |
+| M3 | Pre-trained YAMNet with a classification head |
+| M4 | Pre-trained PANNs (Cnn14) |
+
+The models are evaluated under three experimental conditions:
+
+- **Clean:** Training on clean audio without robustness interventions.
+- **Augmented:** Training with corrupted audio to improve robustness.
+- **Denoised:** Applying spectral gating to test audio before classification.
+
+The evaluation examines the effects of background noise, reverberation, clipping and overlapping sounds, alongside false alarms, model calibration and inference latency.
+
 ## Setup
 ```
 python -m venv <somewhere outside OneDrive>/dhh        # Python 3.10
